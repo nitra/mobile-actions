@@ -9,7 +9,7 @@ import { readZipEntry } from './zip.mjs'
 
 const ANDROID = 'http://schemas.android.com/apk/res/android'
 // Web code names these at runtime, so resource shrinking cannot see that use.
-const RUNTIME_RESOURCES = ['drawable/ic_notify']
+const DEFAULT_RUNTIME_RESOURCES = ['drawable/ic_notify']
 
 /** Return bundletool output, failing if the tool cannot inspect the bundle. */
 export function bundletool(java, tool, bundle, args, { run = execFileSync } = {}) {
@@ -55,7 +55,7 @@ export function verifyAab(path, environment, buildNumber, tool, { java = 'java',
   const resource = name => resourceValue(dump(java, tool, path, ['resources', `--resource=string/${name}`, '--values']))
   const firebaseApp = resource('google_app_id')
   const firebaseProject = resource('project_id')
-  for (const name of RUNTIME_RESOURCES) {
+  for (const name of config.androidRuntimeResources ?? DEFAULT_RUNTIME_RESOURCES) {
     const output = dump(java, tool, path, ['resources', `--resource=${name}`, '--values'])
     if (!output.includes('[FILE]')) throw new Error(`AAB lost the runtime resource ${name}`)
   }

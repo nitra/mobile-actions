@@ -77,6 +77,16 @@ test('rejects a shrunk runtime resource', () => {
   }
 })
 
+test('checks the runtime resources listed in the config', () => {
+  config.androidRuntimeResources = ['drawable/other']
+  try {
+    const dump = dumpWith({ icon: '' })
+    expect(() => verifyAab(createAab(urls.dev), 'dev', '109', 'bundletool.jar', { dump })).toThrow('drawable/other')
+  } finally {
+    delete config.androidRuntimeResources
+  }
+})
+
 test('rejects resource variants', () => {
   for (const output of ['', ' (en) - [STR] "x"\n', ' (default) - [STR] "x"\n (en) - [STR] "x"\n']) {
     expect(() => resourceValue(output)).toThrow()
