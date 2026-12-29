@@ -22,6 +22,8 @@ TEAM_ID = _data['apple']['teamId']
 CERT_SHA256 = _data['apple']['certificateSha256']
 CERT_SHA1 = _data['apple']['certificateSha1']
 IOS_SCHEME = _data['apple']['scheme']
+IOS_CONFIGURATION = _data['apple'].get('configuration', IOS_SCHEME)
+ANDROID_RUNTIME_RESOURCES = _data.get('androidRuntimeResources', ['drawable/ic_notify'])
 TESTFLIGHT_GROUP = _data['apple']['testflightGroup']
 # Одноразові винятки конкретного застосунку в Google Play; зазвичай порожні.
 PLAY_LEGACY_CODES = _data.get('play', {}).get('legacyCodes', {})

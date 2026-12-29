@@ -35,6 +35,18 @@ class BuildIosSignedTest(unittest.TestCase):
             'package': {'isa': 'PBXNativeTarget', 'name': 'Package', 'buildSettings': {}}
         }}
 
+    def test_selects_configuration_independently_of_scheme(self):
+        project = {'objects': {
+            'target': {'isa': 'PBXNativeTarget', 'name': 'App', 'buildConfigurationList': 'list'},
+            'list': {'buildConfigurations': ['release', 'debug']},
+            'release': {'name': 'Release', 'buildSettings': {'PRODUCT_BUNDLE_IDENTIFIER': 'com.example.app'}},
+            'debug': {'name': 'Debug', 'buildSettings': {'PRODUCT_BUNDLE_IDENTIFIER': 'cloud.example.app'}},
+        }}
+        with patch.object(module.mobile_config, 'IOS_SCHEME', 'App'), patch.object(module.mobile_config, 'IOS_CONFIGURATION', 'Release'):
+            module.configure_app_signing(project, self.uuid)
+        self.assertEqual(project['objects']['release']['buildSettings']['PROVISIONING_PROFILE_SPECIFIER'], self.uuid)
+        self.assertNotIn('PROVISIONING_PROFILE_SPECIFIER', project['objects']['debug']['buildSettings'])
+
     def tearDown(self):
         self.temp.cleanup()
 

@@ -15,7 +15,7 @@ APP_ID = mobile_config.APP_ID
 FIREBASE_APP_ID = mobile_config.FIREBASE_ANDROID_APP_ID
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 # Web code names these at runtime, so resource shrinking cannot see that use.
-RUNTIME_RESOURCES = ('drawable/ic_notify',)
+RUNTIME_RESOURCES = mobile_config.ANDROID_RUNTIME_RESOURCES
 
 
 def bundletool(java, tool, bundle, *args):
