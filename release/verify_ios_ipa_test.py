@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('verify_ios_ipa', Path(__file__).with_name('verify-ios-ipa.py'))
 module = importlib.util.module_from_spec(spec)
@@ -41,6 +42,23 @@ class VerifyIpaTest(unittest.TestCase):
             with self.subTest(overrides=overrides, number=number), tempfile.TemporaryDirectory() as root:
                 with self.assertRaises(ValueError):
                     module.verify_ipa(self.create_ipa(root, **overrides), environment, number)
+
+    def test_bundled_build_requires_matching_assets(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'App.ipa'
+            info = {'CFBundleIdentifier': module.BUNDLE_ID, 'CFBundleShortVersionString': '1.0.109', 'CFBundleVersion': '10109'}
+            firebase = {'BUNDLE_ID': module.BUNDLE_ID, 'PROJECT_ID': module.mobile_config.GCP_PROJECT, 'GOOGLE_APP_ID': module.FIREBASE_APP_ID}
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('Payload/App.app/Info.plist', plistlib.dumps(info))
+                archive.writestr('Payload/App.app/GoogleService-Info.plist', plistlib.dumps(firebase))
+                archive.writestr('Payload/App.app/capacitor.config.json', json.dumps({'appId': module.BUNDLE_ID}))
+                archive.writestr('Payload/App.app/public/index.html', '<html/>')
+                archive.writestr('Payload/App.app/public/main.js', 'aiml.live')
+            web = {'mode': 'bundled', 'environmentMarkers': {'dev': 'aiml.live', 'ua': 'abie.app'}}
+            with patch.object(module.mobile_config, 'WEB', web):
+                module.verify_ipa(path, 'dev', '109')
+                with self.assertRaisesRegex(ValueError, 'environment marker'):
+                    module.verify_ipa(path, 'ua', '109')
 
     def test_rejects_duplicate_info_plist(self):
         with tempfile.TemporaryDirectory() as root:

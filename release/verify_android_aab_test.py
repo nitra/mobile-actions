@@ -66,6 +66,20 @@ class VerifyAabTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'drawable/ic_notify'):
                         module.verify_aab(self.create_aab(root, module.URLS['dev']), 'dev', '109', 'bundletool.jar')
 
+    def test_bundled_build_requires_matching_assets(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'App.aab'
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('base/assets/capacitor.config.json', json.dumps({'appId': module.APP_ID, 'server': {'url': ''}}))
+                archive.writestr('base/assets/public/index.html', '<html/>')
+                archive.writestr('base/assets/public/main.js', 'aiml.live')
+            web = {'mode': 'bundled', 'environmentMarkers': {'dev': 'aiml.live', 'ua': 'abie.app'}}
+            with patch.object(module.mobile_config, 'WEB', web), patch.object(module, 'bundletool', side_effect=self.outputs()):
+                module.verify_aab(path, 'dev', '109', 'bundletool.jar')
+            with patch.object(module.mobile_config, 'WEB', web), patch.object(module, 'bundletool', side_effect=self.outputs()):
+                with self.assertRaisesRegex(ValueError, 'environment marker'):
+                    module.verify_aab(path, 'ua', '109', 'bundletool.jar')
+
     def test_rejects_resource_variants(self):
         for output in ('', ' (en) - [STR] "x"\n', ' (default) - [STR] "x"\n (en) - [STR] "x"\n'):
             with self.subTest(output=output), self.assertRaises(ValueError):

@@ -36,6 +36,10 @@ def verify_ipa(path, environment, build_number):
         info = plistlib.loads(read_unique('Info.plist'))
         firebase = plistlib.loads(read_unique('GoogleService-Info.plist'))
         capacitor = json.loads(read_unique('capacitor.config.json'))
+        verify_web = mobile_config.WEB.get('mode') == 'bundled'
+        if verify_web:
+            from verify_bundled_web import verify_bundled
+            verify_bundled(archive, prefix + 'public/', capacitor, environment)
 
     expected = (
         ('CFBundleIdentifier', info.get('CFBundleIdentifier'), BUNDLE_ID),
@@ -45,7 +49,7 @@ def verify_ipa(path, environment, build_number):
         ('Firebase PROJECT_ID', firebase.get('PROJECT_ID'), mobile_config.GCP_PROJECT),
         ('Firebase GOOGLE_APP_ID', firebase.get('GOOGLE_APP_ID'), FIREBASE_APP_ID),
         ('Capacitor appId', capacitor.get('appId'), BUNDLE_ID),
-        ('Capacitor server.url', capacitor.get('server', {}).get('url'), URLS[environment]),
+        *((('Capacitor server.url', capacitor.get('server', {}).get('url'), URLS[environment]),) if not verify_web else ()),
     )
     for name, actual, wanted in expected:
         if actual != wanted:
