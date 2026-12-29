@@ -1,6 +1,6 @@
-import { argv, env, exit } from 'node:process'
-import { pathToFileURL } from 'node:url'
+import { env, exit } from 'node:process'
 import { config } from './mobile-config.mjs'
+import { isMain } from './is-main.mjs'
 
 const MAX_BUILD = 2_100_000_000
 const BUCKET = config.buckets.reservations
@@ -138,7 +138,7 @@ function reservationNumber(platform, item) {
   return number
 }
 
-if (argv[1] && import.meta.url === pathToFileURL(argv[1]).href) {
+if (isMain(import.meta.url)) {
   try {
     const number = await reserveBuildNumber({
       platform: env.MOBILE_VERSION_PLATFORM,

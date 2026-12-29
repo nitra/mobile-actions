@@ -1,8 +1,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { argv, cwd, env } from 'node:process'
-import { pathToFileURL } from 'node:url'
+import { cwd, env } from 'node:process'
 import { config as project } from './mobile-config.mjs'
+import { isMain } from './is-main.mjs'
 
 // Both environments share the app ID and use their own hosted URL.
 const urls = project.serverUrls
@@ -27,6 +27,6 @@ export async function prepareMobile(root, environment) {
   await writeFile(file, `${JSON.stringify(config, null, 2)}\n`)
 }
 
-if (argv[1] && import.meta.url === pathToFileURL(argv[1]).href) {
+if (isMain(import.meta.url)) {
   await prepareMobile(cwd(), env.MOBILE_ENV)
 }

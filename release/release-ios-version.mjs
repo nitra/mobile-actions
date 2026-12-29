@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import process from 'node:process'
 import { main as appleOperation } from './ios-app-store-auth.mjs'
+import { isMain } from './is-main.mjs'
 
 const NUMBER_PATTERN = /^[1-9]\d*$/
 const SHA_PATTERN = /^[0-9a-f]{64}$/
@@ -55,7 +56,7 @@ export function release(env, run, checkReceipt = alreadyDelivered) {
   if (!checkReceipt(env)) throw new Error('Missing iOS delivery receipt after submission')
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   try {
     release(process.env)
   } catch (error) {

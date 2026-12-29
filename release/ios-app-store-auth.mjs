@@ -4,6 +4,7 @@ import { createPrivateKey, sign } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import process from 'node:process'
+import { isMain } from './is-main.mjs'
 
 const ISSUER_PATTERN = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 const KEY_ID_PATTERN = /^[A-Z0-9]{10}$/
@@ -152,7 +153,7 @@ export function main(env = process.env, run = spawnSync, args = []) {
   if (result.error || result.status !== 0) throw new Error('App Store Connect operation failed')
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   try {
     main(process.env, spawnSync, process.argv.slice(2))
   } catch (error) {
