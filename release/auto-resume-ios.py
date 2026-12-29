@@ -22,7 +22,7 @@ def resume_pending(environment, *, scan=scanner.scan, run=subprocess.run):
         raise ValueError('Unresolved iOS upload markers require reconciliation')
     for item in result['pending']:
         child_env = dict(environment)
-        child_env.update({'MOBILE_MOBILE_ENV': item['environment'], 'MOBILE_SOURCE_SHA': item['sourceSha'],
+        child_env.update({'MOBILE_ENV': item['environment'], 'MOBILE_SOURCE_SHA': item['sourceSha'],
                           'MOBILE_RUN_ID': item['runId'], 'CI_BUILD_NUMBER': item['number'],
                           'MOBILE_IPA_SHA256': item['sha256']})
 

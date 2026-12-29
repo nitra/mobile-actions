@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 PATH = Path(os.environ.get('MOBILE_CONFIG') or '.forgejo/mobile.json')
-_data = json.loads(PATH.read_text())
+_data = json.loads(PATH.read_text(encoding='utf-8'))
 
 APP_ID = _data['appId']
 APP_DIR = _data['appDir']

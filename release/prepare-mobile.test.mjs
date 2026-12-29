@@ -43,7 +43,7 @@ test.each([
 test('rejects unknown environments before modifying the configuration', async () => {
   const root = await fixture()
   const before = await readFile(join(root, 'capacitor.config.json'), 'utf8')
-  await expect(prepareMobile(root, 'production')).rejects.toThrow('MOBILE_MOBILE_ENV')
+  await expect(prepareMobile(root, 'production')).rejects.toThrow('MOBILE_ENV')
   expect(await readFile(join(root, 'capacitor.config.json'), 'utf8')).toBe(before)
 })
 

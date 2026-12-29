@@ -13,7 +13,7 @@ spec.loader.exec_module(delivery)
 
 
 def main():
-    complete = delivery.receipt(os.environ.get('CI_BUILD_NUMBER'), os.environ.get('MOBILE_MOBILE_ENV'),
+    complete = delivery.receipt(os.environ.get('CI_BUILD_NUMBER'), os.environ.get('MOBILE_ENV'),
                                 os.environ.get('MOBILE_IPA_SHA256'), os.environ.get('MOBILE_SOURCE_SHA'),
                                 os.environ.get('MOBILE_RUN_ID'), os.environ.get('MOBILE_GCS_ACCESS_TOKEN'))
     print(json.dumps({'complete': complete}))

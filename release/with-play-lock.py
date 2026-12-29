@@ -132,7 +132,7 @@ def main():
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ['--'] else args.command
     status = locked_run(command, os.environ.get('MOBILE_PLAY_LOCK_ACCESS_TOKEN'), {
-        'environment': os.environ.get('MOBILE_MOBILE_ENV'),
+        'environment': os.environ.get('MOBILE_ENV'),
         'sourceSha': os.environ.get('MOBILE_SOURCE_SHA'),
         'runId': os.environ.get('MOBILE_RUN_ID'),
     })

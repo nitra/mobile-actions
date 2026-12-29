@@ -22,7 +22,7 @@ class AutoResumePlayTest(unittest.TestCase):
             self.assertTrue(command[1].endswith('with-play-lock.py'))
             self.assertTrue(command[4].endswith('resume-play-commit.py'))
             self.assertNotIn('upload', ' '.join(command))
-            self.assertEqual((env['MOBILE_SOURCE_SHA'], env['MOBILE_RUN_ID'], env['MOBILE_MOBILE_ENV']),
+            self.assertEqual((env['MOBILE_SOURCE_SHA'], env['MOBILE_RUN_ID'], env['MOBILE_ENV']),
                              ('a' * 40, 'original-run', 'ua'))
             return subprocess.CompletedProcess(command, 75)
         module.resume_pending(self.environment, scan=lambda _token: {'pending': [self.item], 'unresolved': []}, run=run)

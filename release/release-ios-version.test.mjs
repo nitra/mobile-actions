@@ -5,7 +5,7 @@ import { release } from './release-ios-version.mjs'
 
 const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
 const env = {
-  MOBILE_MOBILE_ENV: 'ua',
+  MOBILE_ENV: 'ua',
   CI_BUILD_NUMBER: '109',
   MOBILE_IPA_SHA256: 'a'.repeat(64),
   MOBILE_IOS_LOCK_GENERATION: '456',
@@ -51,7 +51,7 @@ test('stops after failure and rejects missing lock', () => {
   ).toThrow('App Store Connect operation failed')
   expect(calls).toEqual(['prepare-ios-version.py', 'set-ios-release-notes.py'])
   expect(() => release({ ...env, MOBILE_IOS_LOCK_GENERATION: '' })).toThrow('missing lock')
-  expect(() => release({ ...env, MOBILE_MOBILE_ENV: 'dev' })).toThrow('missing lock')
+  expect(() => release({ ...env, MOBILE_ENV: 'dev' })).toThrow('missing lock')
 })
 
 test('does not repeat a production delivery with a matching receipt', () => {

@@ -14,7 +14,7 @@ const urls = project.serverUrls
  * @returns {Promise<void>} Resolves after the configuration and web stub are written.
  */
 export async function prepareMobile(root, environment) {
-  if (!Object.hasOwn(urls, environment)) throw new Error('MOBILE_MOBILE_ENV must be dev or ua')
+  if (!Object.hasOwn(urls, environment)) throw new Error('MOBILE_ENV must be dev or ua')
 
   const file = join(root, 'capacitor.config.json')
   const config = JSON.parse(await readFile(file, 'utf8'))
@@ -28,5 +28,5 @@ export async function prepareMobile(root, environment) {
 }
 
 if (argv[1] && import.meta.url === pathToFileURL(argv[1]).href) {
-  await prepareMobile(cwd(), env.MOBILE_MOBILE_ENV)
+  await prepareMobile(cwd(), env.MOBILE_ENV)
 }

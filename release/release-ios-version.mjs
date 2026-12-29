@@ -37,7 +37,7 @@ function alreadyDelivered(env) {
 export function release(env, run, checkReceipt = alreadyDelivered) {
   const { CI_BUILD_NUMBER: number, MOBILE_IPA_SHA256: digest, MOBILE_IOS_LOCK_GENERATION: generation } = env
   if (
-    env.MOBILE_MOBILE_ENV !== 'ua' ||
+    env.MOBILE_ENV !== 'ua' ||
     !NUMBER_PATTERN.test(number || '') ||
     !SHA_PATTERN.test(digest || '') ||
     !NUMBER_PATTERN.test(generation || '')

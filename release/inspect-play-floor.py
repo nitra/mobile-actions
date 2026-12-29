@@ -42,7 +42,7 @@ def inspect(token, generation, environment, *, create=release.create_edit, read=
 
 def main():
     result = inspect(os.environ.get('MOBILE_PLAY_ACCESS_TOKEN'), os.environ.get('MOBILE_PLAY_LOCK_GENERATION'),
-                     os.environ.get('MOBILE_MOBILE_ENV'))
+                     os.environ.get('MOBILE_ENV'))
     print(json.dumps(result, sort_keys=True))
 
 

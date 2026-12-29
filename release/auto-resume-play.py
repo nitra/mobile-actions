@@ -22,7 +22,7 @@ def resume_pending(environment, *, scan=scanner.scan, run=subprocess.run):
         raise ValueError('Unresolved Play commit markers require reconciliation')
     for item in result['pending']:
         child_env = dict(environment)
-        child_env.update({'MOBILE_MOBILE_ENV': item['environment'], 'MOBILE_SOURCE_SHA': item['sourceSha'],
+        child_env.update({'MOBILE_ENV': item['environment'], 'MOBILE_SOURCE_SHA': item['sourceSha'],
                           'MOBILE_RUN_ID': item['runId']})
         command = [sys.executable, str(Path(__file__).with_name('with-play-lock.py')), '--',
                    sys.executable, str(Path(__file__).with_name('resume-play-commit.py')),

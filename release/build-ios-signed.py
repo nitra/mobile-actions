@@ -57,7 +57,7 @@ def build(values, environment, number, temp_root, home, *, run=subprocess.run,
     bundle = base64.b64decode(values[inputs.NAMES[0]], validate=True)
     env = {key: os.environ[key] for key in ('PATH', 'HOME', 'USER', 'LOGNAME', 'TMPDIR', 'DEVELOPER_DIR', 'LANG')
            if key in os.environ}
-    env.update({'CI_BUILD_NUMBER': number, 'MOBILE_MOBILE_ENV': environment})
+    env.update({'CI_BUILD_NUMBER': number, 'MOBILE_ENV': environment})
 
     def command(args, *, data=None, capture=True, timeout=60):
         try:
@@ -166,7 +166,7 @@ def build(values, environment, number, temp_root, home, *, run=subprocess.run,
 
 
 def main():
-    result = build(inputs.load_inputs(os.environ), os.environ.get('MOBILE_MOBILE_ENV'), os.environ.get('CI_BUILD_NUMBER'),
+    result = build(inputs.load_inputs(os.environ), os.environ.get('MOBILE_ENV'), os.environ.get('CI_BUILD_NUMBER'),
                    os.environ.get('RUNNER_TEMP'), os.environ.get('HOME'))
     print(f'Verified App IPA: {result}')
 

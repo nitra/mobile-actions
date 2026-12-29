@@ -142,7 +142,7 @@ if (argv[1] && import.meta.url === pathToFileURL(argv[1]).href) {
   try {
     const number = await reserveBuildNumber({
       platform: env.MOBILE_VERSION_PLATFORM,
-      environment: env.MOBILE_MOBILE_ENV,
+      environment: env.MOBILE_ENV,
       sourceSha: env.MOBILE_SOURCE_SHA,
       runId: env.MOBILE_RUN_ID,
       floor: env.MOBILE_VERSION_FLOOR,
