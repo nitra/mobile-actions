@@ -34,9 +34,9 @@ def configure_app_signing(project, uuid):
     if len(targets) != 1:
         raise ValueError('Expected exactly one App target')
     config_list = objects[targets[0]['buildConfigurationList']]['buildConfigurations']
-    configs = [objects[key] for key in config_list if objects[key].get('name') == mobile_config.IOS_SCHEME]
+    configs = [objects[key] for key in config_list if objects[key].get('name') == mobile_config.IOS_CONFIGURATION]
     if len(configs) != 1 or configs[0]['buildSettings'].get('PRODUCT_BUNDLE_IDENTIFIER') != mobile_config.APP_ID:
-        raise ValueError('Expected one App ua target configuration')
+        raise ValueError('Expected one App signing target configuration')
     configs[0]['buildSettings'].update({'CODE_SIGN_STYLE': 'Manual', 'CODE_SIGN_IDENTITY': 'iPhone Distribution',
                                         'DEVELOPMENT_TEAM': mobile_config.TEAM_ID, 'PROVISIONING_PROFILE_SPECIFIER': uuid})
     return project
@@ -121,7 +121,7 @@ def build(values, environment, number, temp_root, home, *, run=subprocess.run,
             project = configure_app_signing(plistlib.loads(converted.stdout), uuid)
             project_file.write_bytes(plistlib.dumps(project, sort_keys=False))
             command(['xcodebuild', '-project', f'{mobile_config.APP_DIR}/ios/App/App.xcodeproj', '-scheme', mobile_config.IOS_SCHEME,
-                     '-configuration', mobile_config.IOS_SCHEME, '-destination', 'generic/platform=iOS', '-archivePath', str(archive),
+                     '-configuration', mobile_config.IOS_CONFIGURATION, '-destination', 'generic/platform=iOS', '-archivePath', str(archive),
                      'archive'],
                     capture=False, timeout=3600)
             command(['xcodebuild', '-exportArchive', '-archivePath', str(archive), '-exportPath', str(exported),

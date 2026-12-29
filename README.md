@@ -54,3 +54,6 @@ bun test ./release/*.test.mjs ./tests/*.test.mjs
 ```sh
 MOBILE_CONFIG="$PWD/tests/mobile.shared.json" bun tests/shared-reservation-check.mjs
 ```
+
+
+`apple.configuration` дозволяє вибрати Xcode configuration окремо від scheme. `androidRuntimeResources` за потреби явно перелічує runtime drawable ресурси, які потрібно перевірити в AAB; типовий список не змінено.
