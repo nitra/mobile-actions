@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { buildIpa, configureAppSigning, shellWords } from './build-ios-signed.mjs'
@@ -112,6 +112,21 @@ test('verifies before publishing and removes the profile and keychain', () => {
   expect(timeout).toBeGreaterThan(-1)
   expect(timeout).toBeLessThan(inputs.findIndex(line => line.startsWith("'unlock-keychain'")))
   expect(deletedKeychain()).toBe(true)
+})
+
+test('canonicalizes a symlinked temporary directory before creating the keychain', () => {
+  const real = join(root, 'real-temp')
+  const alias = join(root, 'alias-temp')
+  mkdirSync(real)
+  symlinkSync(real, alias, 'dir')
+  const output = buildIpa(values, 'dev', '109', alias, home, {
+    run, check: () => UUID, verifyMetadata: () => {}, verifySignature: () => {}, projectFile: project
+  })
+  expect(existsSync(output)).toBe(true)
+  const create = commands.find(([, , input]) => input?.startsWith("'create-keychain'"))
+  expect(create[2]).toContain(real + '/')
+  expect(create[2]).not.toContain(alias + '/')
+  expect(searchList).toEqual([LOGIN])
 })
 
 test('a failed archive cleans up and publishes nothing', () => {

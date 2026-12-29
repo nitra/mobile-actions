@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Build and verify a App IPA with a short-lived macOS signing keychain. */
 import { randomBytes } from 'node:crypto'
-import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, constants, chmodSync } from 'node:fs'
+import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync, constants, chmodSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { matches, POSITIVE_PATTERN, runCli, same } from './cli.mjs'
 import { exec } from './exec.mjs'
@@ -88,7 +88,8 @@ export function buildIpa(
   const profileDirectory = join(home, 'Library/Developer/Xcode/UserData/Provisioning Profiles')
   mkdirSync(profileDirectory, { recursive: true })
   const profilePath = join(profileDirectory, `${uuid}.mobileprovision`)
-  const root = mkdtempSync(join(tempRoot, 'mobile-ios-build-'))
+  // macOS security canonicalizes /var to /private/var in its keychain search list.
+  const root = mkdtempSync(join(realpathSync(tempRoot), 'mobile-ios-build-'))
   try {
     const p12 = join(root, 'identity.p12')
     const chain = join(root, 'signing.keychain-db')
