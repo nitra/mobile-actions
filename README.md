@@ -55,4 +55,5 @@ bun test ./release/*.test.mjs ./tests/*.test.mjs
 MOBILE_CONFIG="$PWD/tests/mobile.shared.json" bun tests/shared-reservation-check.mjs
 ```
 
-Для Capacitor-застосунків, які пакують web assets локально, `web.mode` може бути `bundled`. Тоді під час перевірки IPA/AAB скрипти вимагають непорожній `public/index.html`, JavaScript із відповідним `web.environmentMarkers.<dev|ua>` та відсутність remote `server.url`. Ця перевірка маркера доповнює перевірку належного Vite build mode і не доводить коректність усього вмісту збірки. `apple.configuration` дозволяє вибрати Xcode configuration окремо від scheme. `androidRuntimeResources` за потреби явно перелічує runtime drawable ресурси, які потрібно перевірити в AAB; типовий список не змінено.
+
+`apple.configuration` дозволяє вибрати Xcode configuration окремо від scheme. `androidRuntimeResources` за потреби явно перелічує runtime drawable ресурси, які потрібно перевірити в AAB; типовий список не змінено.

@@ -58,10 +58,6 @@ def verify_aab(path, environment, build_number, tool, java='java'):
         if archive.namelist().count(config_path) != 1:
             raise ValueError('AAB must contain exactly one Capacitor configuration')
         capacitor = json.loads(archive.read(config_path))
-        verify_web = mobile_config.WEB.get('mode') == 'bundled'
-        if verify_web:
-            from verify_bundled_web import verify_bundled
-            verify_bundled(archive, 'base/assets/public/', capacitor, environment)
 
     expected = (
         ('package', manifest.get('package'), APP_ID),
@@ -70,7 +66,7 @@ def verify_aab(path, environment, build_number, tool, java='java'):
         ('Firebase google_app_id', firebase_app, FIREBASE_APP_ID),
         ('Firebase project_id', firebase_project, mobile_config.GCP_PROJECT),
         ('Capacitor appId', capacitor.get('appId'), APP_ID),
-        *((('Capacitor server.url', capacitor.get('server', {}).get('url'), URLS[environment]),) if not verify_web else ()),
+        ('Capacitor server.url', capacitor.get('server', {}).get('url'), URLS[environment]),
     )
     for name, actual, wanted in expected:
         if actual != wanted:
