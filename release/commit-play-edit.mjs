@@ -10,6 +10,7 @@ import { gcsCreate, gcsGet } from './gcs.mjs'
 import { HttpError, requestJson } from './http.mjs'
 import { getJson, ROOT, TRACKS, versionCode } from './inspect-play-edit.mjs'
 import { isMain } from './is-main.mjs'
+import { versionName } from './mobile-config.mjs'
 
 export function playRequest(url, token, { data, method }) {
   return requestJson(url, token, {
@@ -109,7 +110,7 @@ export async function commit(
   if (found.length !== 1) throw new Error('Play edit does not contain the expected bundle')
   const track = TRACKS[environment]
   const releases = trackReleases(await fetch(`${root}/tracks/${track}`, playToken), track)
-  if (!matchesDesired(releases, `1.0.${number}`, new Set(expected))) {
+  if (!matchesDesired(releases, versionName(number), new Set(expected))) {
     throw new Error('Play track does not match the intended release')
   }
   await validateEdit(editId, playToken, { request })

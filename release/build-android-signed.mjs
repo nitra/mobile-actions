@@ -2,7 +2,7 @@
 /** Build App Android with signing values supplied by the CI secret provider. */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { isObject, runCli, same, withoutSecrets } from './cli.mjs'
 import { isMain } from './is-main.mjs'
 import { config } from './mobile-config.mjs'
@@ -52,9 +52,15 @@ export function signedBuild(secret, tempRoot, { run = execFileSync } = {}) {
       MOBILE_ANDROID_STORE_PASSWORD: secret.store_password,
       MOBILE_ANDROID_KEY_ALIAS: secret.key_alias,
       MOBILE_ANDROID_KEY_PASSWORD: secret.key_password,
-      MOBILE_REQUIRE_ANDROID_SIGNING: 'true'
+      MOBILE_REQUIRE_ANDROID_SIGNING: 'true',
+      MOBILE_APP_ID: config.appId
     }
-    run('./gradlew', ['--no-daemon', 'bundleRelease'], { cwd: `${config.appDir}/android`, env, stdio: 'inherit' })
+    // A path from the repository root; Gradle itself runs inside the Android project.
+    const initScript = config.android?.initScript
+    const args = [
+      '--no-daemon', ...(initScript ? ['--init-script', resolve(initScript)] : []), config.android?.gradleTask ?? 'bundleRelease'
+    ]
+    run('./gradlew', args, { cwd: `${config.appDir}/android`, env, stdio: 'inherit' })
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }

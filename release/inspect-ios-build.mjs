@@ -3,7 +3,7 @@
 import { cliArgs, matches, runCli, sortedJson } from './cli.mjs'
 import { isMain } from './is-main.mjs'
 import { API, BUNDLE_ID, findAppId, getJson, numberFromBuild, pages } from './ios-store-floor.mjs'
-import { config } from './mobile-config.mjs'
+import { config, versionName } from './mobile-config.mjs'
 
 export function resourceId(resource) {
   if (!matches(/^[A-Za-z0-9-]+$/, resource?.id)) throw new Error('Invalid App Store Connect resource ID')
@@ -56,7 +56,7 @@ export async function inspectBuild(version, environment, token, { fetch = getJso
   if (store === null) return { ...result, app_store_version: null }
   const values = store.attributes ?? {}
   if (
-    values.versionString !== `1.0.${number}` ||
+    values.versionString !== versionName(number) ||
     typeof values.appVersionState !== 'string' ||
     typeof values.releaseType !== 'string' ||
     typeof values.downloadable !== 'boolean'

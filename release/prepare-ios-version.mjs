@@ -6,6 +6,7 @@ import { resourceId } from './inspect-ios-build.mjs'
 import { isMain } from './is-main.mjs'
 import { findAppId, getJson, numberFromBuild, pages } from './ios-store-floor.mjs'
 import { mutate, preflight, requireIosLock, submissions } from './submit-ios-review.mjs'
+import { versionName, versionPrefix } from './mobile-config.mjs'
 
 export async function claimVersion(
   { number, sourceSha, runId, digest, appId, buildId, token },
@@ -38,12 +39,13 @@ async function storeVersions(appId, token, fetch) {
   return items
 }
 
-/** True when a distributed `major.minor[.patch]` version is not older than 1.0.<number>. */
+/** True when a distributed `major.minor[.patch]` version is not older than <versionPrefix>.<number>. */
 function notOlder(value, number) {
   const parts = value.split('.').map(Number)
   const [major, minor, patch = 0] = parts
-  if (major !== 1) return major > 1
-  if (minor !== 0) return minor > 0
+  const [ownMajor, ownMinor] = versionPrefix.split('.').map(Number)
+  if (major !== ownMajor) return major > ownMajor
+  if (minor !== ownMinor) return minor > ownMinor
   return patch >= number
 }
 
@@ -56,7 +58,7 @@ export async function prepare(
   }
   const { appId, buildId } = await findAppAndBuild(number, token, fetch)
   const current = await storeVersions(appId, token, fetch)
-  const found = current.filter(item => item.attributes.versionString === `1.0.${number}`)
+  const found = current.filter(item => item.attributes.versionString === versionName(number))
   if (found.length > 1) throw new Error('Duplicate target App Store versions')
   const summary = (versionId, existed) => ({
     app_id: appId, version_id: versionId, build_id: buildId, already_existed: existed, metadata_complete_verified: false
@@ -81,7 +83,7 @@ export async function prepare(
   const body = {
     data: {
       type: 'appStoreVersions',
-      attributes: { platform: 'IOS', versionString: `1.0.${number}`, releaseType: 'AFTER_APPROVAL' },
+      attributes: { platform: 'IOS', versionString: versionName(number), releaseType: 'AFTER_APPROVAL' },
       relationships: { app: { data: { type: 'apps', id: appId } }, build: { data: { type: 'builds', id: buildId } } }
     }
   }

@@ -10,6 +10,7 @@ import { gcsGet } from './gcs.mjs'
 import { HttpError, requestJson } from './http.mjs'
 import { getJson, ROOT, TRACKS, versionCode } from './inspect-play-edit.mjs'
 import { isMain } from './is-main.mjs'
+import { versionName } from './mobile-config.mjs'
 
 export async function latestSafeAttempt(
   { number, environment, sourceSha, runId, digest, token },
@@ -97,7 +98,7 @@ export async function resume(
     !codes.includes(code) ||
     Math.max(...codes) !== code ||
     !same(new Set(codes), new Set(attempt.versionCodes)) ||
-    !matchesDesired(releases, `1.0.${number}`, new Set(attempt.versionCodes))
+    !matchesDesired(releases, versionName(number), new Set(attempt.versionCodes))
   ) {
     throw new Error('Play track changed; reconcile before retry')
   }

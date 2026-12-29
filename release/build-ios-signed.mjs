@@ -13,6 +13,7 @@ import { verifyIosSignature } from './verify-ios-signature.mjs'
 import { checkInputs, decodeBase64, loadInputs, NAMES } from './verify-ios-signing-inputs.mjs'
 
 const configuration = () => config.apple.configuration ?? config.apple.scheme
+const signingIdentity = () => config.apple.signingIdentity ?? 'iPhone Distribution'
 
 /** Set manual signing only on the app's signing configuration, never on package targets. */
 export function configureAppSigning(project, uuid) {
@@ -25,9 +26,12 @@ export function configureAppSigning(project, uuid) {
   if (configs.length !== 1 || configs[0].buildSettings.PRODUCT_BUNDLE_IDENTIFIER !== config.appId) {
     throw new Error('Expected one App signing target configuration')
   }
+  const flags = configs[0].buildSettings.OTHER_LDFLAGS
+  // Xcode 27 removed ld64.
+  if (Array.isArray(flags)) configs[0].buildSettings.OTHER_LDFLAGS = flags.filter(flag => flag !== '-ld64')
   Object.assign(configs[0].buildSettings, {
     CODE_SIGN_STYLE: 'Manual',
-    CODE_SIGN_IDENTITY: 'iPhone Distribution',
+    CODE_SIGN_IDENTITY: signingIdentity(),
     DEVELOPMENT_TEAM: config.apple.teamId,
     PROVISIONING_PROFILE_SPECIFIER: uuid
   })
@@ -116,7 +120,9 @@ export function buildIpa(
       security('set-key-partition-list', '-S', 'apple-tool:,apple:', '-k', keychainPassword, chain)
       security('list-keychains', '-d', 'user', '-s', ...expectedSearch)
       const identities = security('find-identity', '-v', '-p', 'codesigning', chain)
-      if (!new RegExp(`\\b${config.apple.certificateSha1}\\b`, 'i').test(identities)) {
+      // Without a pinned SHA-1 any identity of the disposable keychain will do: the exported IPA
+      // is still checked against the SHA-256 fingerprint.
+      if (!new RegExp(`\\b${config.apple.certificateSha1 ?? '[0-9A-F]{40}'}\\b`, 'i').test(identities)) {
         throw new Error('App certificate is not a valid code-signing identity on the runner')
       }
       const archive = join(root, 'App.xcarchive')
@@ -126,15 +132,20 @@ export function buildIpa(
         method: 'app-store-connect',
         signingStyle: 'manual',
         teamID: config.apple.teamId,
-        signingCertificate: 'iPhone Distribution',
+        signingCertificate: signingIdentity(),
         provisioningProfiles: { [config.appId]: uuid },
         manageAppVersionAndBuildNumber: false
       }))
       originalProject = readFileSync(projectFile)
       const converted = command('/usr/bin/plutil', ['-convert', 'xml1', '-o', '-', projectFile])
       writeFileSync(projectFile, buildPlist(configureAppSigning(parsePlist(converted.stdout), uuid)))
-      command('xcodebuild', ['-project', `${config.appDir}/ios/App/App.xcodeproj`, '-scheme', config.apple.scheme,
-        '-configuration', configuration(), '-destination', 'generic/platform=iOS', '-archivePath', archive, 'archive'],
+      const source = config.apple.workspace
+        ? ['-workspace', `${config.appDir}/${config.apple.workspace}`]
+        : ['-project', `${config.appDir}/ios/App/App.xcodeproj`]
+      const settings = Object.entries(config.apple.buildSettings ?? {})
+        .map(([key, value]) => `${key}=${String(value).replaceAll('{number}', number)}`)
+      command('xcodebuild', [...source, '-scheme', config.apple.scheme,
+        '-configuration', configuration(), '-destination', 'generic/platform=iOS', '-archivePath', archive, ...settings, 'archive'],
         { inherit: true, timeout: 3_600_000 })
       command('xcodebuild', ['-exportArchive', '-archivePath', archive, '-exportPath', exported, '-exportOptionsPlist', options],
         { inherit: true, timeout: 1_800_000 })
