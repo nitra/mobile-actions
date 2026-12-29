@@ -28,3 +28,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: python3 -m unittest discover -s release -p '*_test.py'
       - run: bun test ./release/*.test.mjs ./tests/*.test.mjs
+      - name: Test shared bucket reservations
+        env:
+          MOBILE_CONFIG: ${{ github.workspace }}/tests/mobile.shared.json
+        run: bun tests/shared-reservation-check.mjs
