@@ -3,7 +3,12 @@ import { config } from './mobile-config.mjs'
 import { isMain } from './is-main.mjs'
 
 const MAX_BUILD = 2_100_000_000
-const BUCKET = config.buckets.reservations
+const shared = config.sharedStorage
+if ('sharedStorage' in config && (!shared || typeof shared !== 'object' || Array.isArray(shared) || Object.keys(shared).sort().join(',') !== 'app,bucket' ||
+    typeof shared.app !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(shared.app) ||
+    typeof shared.bucket !== 'string' || !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(shared.bucket))) throw new Error('Invalid shared storage configuration')
+const BUCKET = shared ? shared.bucket : config.buckets.reservations
+const reservationPrefix = platform => shared ? `apps/${shared.app}/${platform}/records/reservations/` : `${platform}/`
 const API = 'https://storage.googleapis.com'
 const SHA_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
 const RUN_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/
@@ -36,7 +41,7 @@ export async function reserveBuildNumber({
   validateReservation({ platform, environment, sourceSha, runId, floor, token })
 
   const headers = { Authorization: `Bearer ${token}` }
-  const prefix = `${platform}/`
+  const prefix = reservationPrefix(platform)
 
   let ambiguousFailures = 0
   for (let attempt = 0; attempt < 64; attempt++) {
@@ -105,7 +110,7 @@ async function highestReservation(platform, headers, fetchFn) {
   const seen = new Set()
   do {
     const url = new globalThis.URL(`${API}/storage/v1/b/${BUCKET}/o`)
-    url.searchParams.set('prefix', `${platform}/`)
+    url.searchParams.set('prefix', reservationPrefix(platform))
     url.searchParams.set('fields', 'items(name),nextPageToken')
     if (pageToken) url.searchParams.set('pageToken', pageToken)
     const response = await fetchFn(url, { headers, signal: globalThis.AbortSignal.timeout(30_000) })
@@ -131,7 +136,9 @@ async function highestReservation(platform, headers, fetchFn) {
  * @returns {number} Reserved build number.
  */
 function reservationNumber(platform, item) {
-  const match = OBJECT_PATTERNS[platform].exec(item?.name || '')
+  const name = item?.name || ''
+  const prefix = reservationPrefix(platform)
+  const match = name.startsWith(prefix) ? OBJECT_PATTERNS[platform].exec(`${platform}/${name.slice(prefix.length)}`) : null
   if (!match) throw new Error('Unexpected object in reservation prefix')
   const number = Number(match[1])
   if (!Number.isSafeInteger(number) || number > MAX_BUILD) throw new Error('Reserved build number exceeds limit')

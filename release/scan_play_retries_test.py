@@ -63,11 +63,11 @@ class ScanPlayRetriesTest(unittest.TestCase):
             def open(self, request, timeout):
                 self.urls.append(request.full_url)
                 token = 'page-2' if len(self.urls) == 1 or self.repeat else None
-                return Response(json.dumps({'items': [{'name': f'item-{len(self.urls)}'}],
+                return Response(json.dumps({'items': [{'name': f'android-commit-attempts/item-{len(self.urls)}'}],
                                             'nextPageToken': token}).encode())
         opener = Opener()
         with patch.object(module.urllib.request, 'build_opener', return_value=opener):
-            self.assertEqual(list(module.list_objects('token')), ['item-1', 'item-2'])
+            self.assertEqual(list(module.list_objects('token')), ['android-commit-attempts/item-1', 'android-commit-attempts/item-2'])
         self.assertIn('pageToken=page-2', opener.urls[1])
         with patch.object(module.urllib.request, 'build_opener', return_value=Opener(repeat=True)):
             with self.assertRaisesRegex(ValueError, 'pagination token'):

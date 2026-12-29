@@ -2,6 +2,7 @@
 """Serialize App iOS production mutations with a non-expiring GCS lock."""
 
 import argparse
+from functools import partial
 import importlib.util
 import os
 import re
@@ -14,6 +15,9 @@ spec = importlib.util.spec_from_file_location('mobile_play_lock', Path(__file__)
 storage = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(storage)
 BUCKET = mobile_config.IOS_LOCK_BUCKET
+if mobile_config.SHARED:
+    storage.acquire = partial(storage.acquire, lock=mobile_config.lock_name('ios'))
+    storage.release = partial(storage.release, lock=mobile_config.lock_name('ios'))
 
 
 def locked_run(command, token, owner, *, acquire=storage.acquire, release=storage.release,
