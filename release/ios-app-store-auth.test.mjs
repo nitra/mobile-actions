@@ -67,7 +67,7 @@ test('routes only validated build inspections to the iOS inspector', async () =>
   await main(
     { APP_STORE_CONNECT_API_JSON: JSON.stringify(credentials) },
     (_cmd, args) => {
-      expect(args[0]).toEndWith('/inspect-ios-build.py')
+      expect(args[0]).toEndWith('/inspect-ios-build.mjs')
       expect(args.slice(1)).toEqual(['--environment', 'dev', '--build-version', '10109'])
       return { status: 0 }
     },
@@ -80,7 +80,7 @@ test('routes TestFlight assignment only to the named dev group operation', async
   await main(
     { APP_STORE_CONNECT_API_JSON: JSON.stringify(credentials) },
     (_cmd, args) => {
-      expect(args[0]).toEndWith('/assign-ios-testflight.py')
+      expect(args[0]).toEndWith('/assign-ios-testflight.mjs')
       expect(args.slice(1)).toEqual(['--build-version', '10109'])
       return { status: 0 }
     },
@@ -92,7 +92,7 @@ test('routes processing inspection to the exact Example build', async () => {
   await main(
     { APP_STORE_CONNECT_API_JSON: JSON.stringify(credentials) },
     (_cmd, args) => {
-      expect(args[0]).toEndWith('/inspect-ios-processing.py')
+      expect(args[0]).toEndWith('/inspect-ios-processing.mjs')
       expect(args.slice(1)).toEqual(['--build-version', '10109'])
       return { status: 0 }
     },
@@ -104,7 +104,7 @@ test('routes delivery receipt with the exact build and digest', async () => {
   await main(
     { APP_STORE_CONNECT_API_JSON: JSON.stringify(credentials) },
     (_cmd, args) => {
-      expect(args[0]).toEndWith('/record-ios-delivery.py')
+      expect(args[0]).toEndWith('/record-ios-delivery.mjs')
       expect(args.slice(1)).toEqual(['--environment', 'dev', '--build-number', '109', '--ipa-sha256', 'a'.repeat(64)])
       return { status: 0 }
     },
@@ -116,7 +116,7 @@ test('passes the Apple private key to the uploader only through stdin', async ()
   await main(
     { APP_STORE_CONNECT_API_JSON: JSON.stringify(credentials), MOBILE_GCS_ACCESS_TOKEN: 'gcs-secret' },
     (_cmd, args, options) => {
-      expect(args[0]).toEndWith('/upload-ios-ipa.py')
+      expect(args[0]).toEndWith('/upload-ios-ipa.mjs')
       expect(args.slice(1)).toEqual(['/workspace/App.ipa', '--environment', 'ua', '--build-number', '109'])
       expect(options.stdio).toEqual(['pipe', 'inherit', 'inherit'])
       expect(JSON.parse(options.input).private_key_p8).toBe(credentials.private_key_p8)
@@ -133,7 +133,7 @@ test('routes only a valid production build and digest to review submission', asy
   await main(
     { APP_STORE_CONNECT_API_JSON: JSON.stringify(credentials), MOBILE_GCS_ACCESS_TOKEN: 'gcs-secret' },
     (_cmd, args, options) => {
-      expect(args[0]).toEndWith('/submit-ios-review.py')
+      expect(args[0]).toEndWith('/submit-ios-review.mjs')
       expect(args.slice(1)).toEqual(['--build-number', '109', '--ipa-sha256', 'a'.repeat(64)])
       expect(options.env.MOBILE_ASC_TOKEN.split('.')).toHaveLength(3)
       expect(options.env.APP_STORE_CONNECT_API_JSON).toBeUndefined()
@@ -149,7 +149,7 @@ test('routes production version preparation with the verified IPA digest', async
   await main(
     { APP_STORE_CONNECT_API_JSON: JSON.stringify(credentials), MOBILE_GCS_ACCESS_TOKEN: 'gcs-secret' },
     (_cmd, args, options) => {
-      expect(args[0]).toEndWith('/prepare-ios-version.py')
+      expect(args[0]).toEndWith('/prepare-ios-version.mjs')
       expect(args.slice(1)).toEqual(['--build-number', '109', '--ipa-sha256', 'a'.repeat(64)])
       expect(options.env.MOBILE_ASC_TOKEN.split('.')).toHaveLength(3)
       return { status: 0 }
@@ -162,7 +162,7 @@ test('routes approved release notes only for a valid production build number', a
   await main(
     { APP_STORE_CONNECT_API_JSON: JSON.stringify(credentials) },
     (_cmd, args) => {
-      expect(args[0]).toEndWith('/set-ios-release-notes.py')
+      expect(args[0]).toEndWith('/set-ios-release-notes.mjs')
       expect(args.slice(1)).toEqual(['--build-number', '109'])
       return { status: 0 }
     },

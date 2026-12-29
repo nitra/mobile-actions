@@ -9,7 +9,7 @@ const NUMBER_PATTERN = /^[1-9]\d*$/
 const SHA_PATTERN = /^[0-9a-f]{64}$/
 
 /**
- * Check the durable delivery receipt without passing OIDC credentials to Python.
+ * Check the durable delivery receipt without passing OIDC credentials to the child.
  * @param {object} env Release environment.
  * @returns {boolean} Whether the exact delivery is already complete.
  */
@@ -18,7 +18,7 @@ function alreadyDelivered(env) {
   delete childEnv.INFISICAL_TOKEN
   delete childEnv.ACTIONS_ID_TOKEN_REQUEST_TOKEN
   delete childEnv.ACTIONS_ID_TOKEN_REQUEST_URL
-  const result = spawnSync('python3', [fileURLToPath(new globalThis.URL('./check-ios-delivery.py', import.meta.url))], {
+  const result = spawnSync(process.execPath, [fileURLToPath(new globalThis.URL('./check-ios-delivery.mjs', import.meta.url))], {
     env: childEnv,
     encoding: 'utf8'
   })

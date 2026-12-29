@@ -74,6 +74,19 @@ test('claim, markers, scan and the Play lock use the scoped paths', () => {
   expect(urls.names).toEqual(['android-commit-attempts/109/1.json'])
 })
 
+test('the iOS lock uses its own scope in the shared bucket', () => {
+  expect(
+    output(`
+      const { acquireIosLock } = await import('./with-ios-lock.mjs')
+      const urls = []
+      await acquireIosLock('t', {}, { fetchFn: async url => {
+        urls.push(decodeURIComponent(url))
+        return Response.json({ name: 'apps/example/ios/locks/com.example.app.json', generation: '1' })
+      } })
+      console.log(JSON.stringify(urls))`)[0]
+  ).toContain('/b/example-shared-release/o?uploadType=media&name=apps/example/ios/locks/com.example.app.json')
+})
+
 test('a broken sharedStorage setting stops the script', () => {
   const directory = path('../tests')
   const result = spawnSync(
