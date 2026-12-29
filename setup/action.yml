@@ -17,5 +17,4 @@ runs:
         {
           echo "MOBILE_RELEASE=$release"
           echo "MOBILE_CONFIG=$GITHUB_WORKSPACE/$CONFIG"
-          echo 'PYTHONDONTWRITEBYTECODE=1'
         } >> "$GITHUB_ENV"

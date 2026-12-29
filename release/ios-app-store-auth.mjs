@@ -91,38 +91,38 @@ function validateOperation(args) {
 }
 
 /**
- * Select the Python helper for a validated operation.
+ * Select the helper script for a validated operation.
  * @param {string[]} args Operation arguments.
  * @returns {object} Script and input mode.
  */
 function selectOperation(args) {
   const { selected, uploading, submitting, preparing, notes, recording } = validateOperation(args)
   const assignment = selected && args[0] === 'assign-dev'
-  let script = './ios-store-floor.py'
+  let script = './ios-store-floor.mjs'
   let scriptArgs = []
   if (recording) {
-    script = './record-ios-delivery.py'
+    script = './record-ios-delivery.mjs'
     scriptArgs = ['--environment', args[0].slice('record-'.length), '--build-number', args[1], '--ipa-sha256', args[2]]
   } else if (notes) {
-    script = './set-ios-release-notes.py'
+    script = './set-ios-release-notes.mjs'
     scriptArgs = ['--build-number', args[1]]
   } else if (preparing) {
-    script = './prepare-ios-version.py'
+    script = './prepare-ios-version.mjs'
     scriptArgs = ['--build-number', args[1], '--ipa-sha256', args[2]]
   } else if (submitting) {
-    script = './submit-ios-review.py'
+    script = './submit-ios-review.mjs'
     scriptArgs = ['--build-number', args[1], '--ipa-sha256', args[2]]
   } else if (uploading) {
-    script = './upload-ios-ipa.py'
+    script = './upload-ios-ipa.mjs'
     scriptArgs = [args[2], '--environment', args[0].slice('upload-'.length), '--build-number', args[1]]
   } else if (args[0] === 'processing') {
-    script = './inspect-ios-processing.py'
+    script = './inspect-ios-processing.mjs'
     scriptArgs = ['--build-version', args[1]]
   } else if (assignment) {
-    script = './assign-ios-testflight.py'
+    script = './assign-ios-testflight.mjs'
     scriptArgs = ['--build-version', args[1]]
   } else if (selected) {
-    script = './inspect-ios-build.py'
+    script = './inspect-ios-build.mjs'
     scriptArgs = ['--environment', args[0], '--build-version', args[1]]
   }
   return { script, scriptArgs, uploading }
@@ -145,7 +145,7 @@ export function main(env = process.env, run = spawnSync, args = []) {
   delete childEnv.ACTIONS_ID_TOKEN_REQUEST_TOKEN
   delete childEnv.ACTIONS_ID_TOKEN_REQUEST_URL
   if (uploading) delete childEnv.MOBILE_ASC_TOKEN
-  const result = run('python3', [fileURLToPath(new globalThis.URL(script, import.meta.url)), ...scriptArgs], {
+  const result = run(process.execPath, [fileURLToPath(new globalThis.URL(script, import.meta.url)), ...scriptArgs], {
     env: childEnv,
     stdio: uploading ? ['pipe', 'inherit', 'inherit'] : 'inherit',
     ...(uploading ? { input: JSON.stringify(credentials) } : {})

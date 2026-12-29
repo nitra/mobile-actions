@@ -11,7 +11,7 @@
 
 ```yaml
 - uses: https://github.com/nitra/mobile-actions/setup@<повний SHA коміту>
-- run: python3 "$MOBILE_RELEASE/build-ios-signed.py"
+- run: node "$MOBILE_RELEASE/build-ios-signed.mjs"
 ```
 
 Посилайтеся лише на повний SHA коміту: ці скрипти отримують ключі підпису та
@@ -30,16 +30,20 @@
 
 ## Вимоги
 
-- Python 3.14, Bun або Node, JDK 21; для iOS — macOS з Xcode.
+- Node 18.17 або новіший, JDK 21; для iOS — macOS з Xcode. Python не потрібен,
+  залежностей з npm немає.
 - Середовища застосунку називаються `dev` та `ua`; `ua` публікується у production.
 - Ключі, паролі й токени передаються змінними середовища з секретів репозиторію
   застосунку. У цьому репозиторії їх немає і не повинно бути.
 
 ## Тести
 
+Покрито місця, де помилка дорога: підписи, вивантаження, commit і відправка на
+review, блокування, номери збірок. Для решти скриптів перевіряється, що без
+вхідних даних вони падають з помилкою.
+
 ```sh
 export MOBILE_CONFIG="$PWD/tests/mobile.example.json"
-python3 -m unittest discover -s release -p '*_test.py'
 bun test ./release/*.test.mjs ./tests/*.test.mjs
 ```
 

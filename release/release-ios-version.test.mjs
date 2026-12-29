@@ -22,18 +22,18 @@ test('prepares, adds release notes and submits the exact build in order', () => 
   release(
     env,
     (command, [script, ...args]) => {
-      expect(command).toBe('python3')
+      expect(command).toBe(process.execPath)
       calls.push([basename(script), ...args])
-      recorded ||= script.endsWith('/record-ios-delivery.py')
+      recorded ||= script.endsWith('/record-ios-delivery.mjs')
       return { status: 0 }
     },
     () => recorded
   )
   expect(calls).toEqual([
-    ['prepare-ios-version.py', '--build-number', '109', '--ipa-sha256', 'a'.repeat(64)],
-    ['set-ios-release-notes.py', '--build-number', '109'],
-    ['submit-ios-review.py', '--build-number', '109', '--ipa-sha256', 'a'.repeat(64)],
-    ['record-ios-delivery.py', '--environment', 'ua', '--build-number', '109', '--ipa-sha256', 'a'.repeat(64)]
+    ['prepare-ios-version.mjs', '--build-number', '109', '--ipa-sha256', 'a'.repeat(64)],
+    ['set-ios-release-notes.mjs', '--build-number', '109'],
+    ['submit-ios-review.mjs', '--build-number', '109', '--ipa-sha256', 'a'.repeat(64)],
+    ['record-ios-delivery.mjs', '--environment', 'ua', '--build-number', '109', '--ipa-sha256', 'a'.repeat(64)]
   ])
 })
 
@@ -44,12 +44,12 @@ test('stops after failure and rejects missing lock', () => {
       env,
       (_command, [script]) => {
         calls.push(basename(script))
-        return { status: script.endsWith('/set-ios-release-notes.py') ? 1 : 0 }
+        return { status: script.endsWith('/set-ios-release-notes.mjs') ? 1 : 0 }
       },
       () => false
     )
   ).toThrow('App Store Connect operation failed')
-  expect(calls).toEqual(['prepare-ios-version.py', 'set-ios-release-notes.py'])
+  expect(calls).toEqual(['prepare-ios-version.mjs', 'set-ios-release-notes.mjs'])
   expect(() => release({ ...env, MOBILE_IOS_LOCK_GENERATION: '' })).toThrow('missing lock')
   expect(() => release({ ...env, MOBILE_ENV: 'dev' })).toThrow('missing lock')
 })

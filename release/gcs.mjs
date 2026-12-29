@@ -34,7 +34,7 @@ export async function gcsCreate(logicalName, value, token) {
   if (result?.name !== name || !result.generation) throw new Error('Commit marker creation could not be verified')
 }
 
-async function reservationRequest(url, token, { body } = {}) {
+export async function reservationRequest(url, token, { body } = {}) {
   try {
     return await requestJson(url, token, { method: body ? 'POST' : 'GET', body, headers: JSON_HEADERS })
   } catch (error) {

@@ -13,7 +13,11 @@ symlinkSync(here, linked)
 const scripts = [
   'assign-play-track', 'auto-resume-play', 'build-android-signed', 'commit-play-edit', 'inspect-play-edit',
   'inspect-play-floor', 'inspect-play-release', 'release-play-bundle', 'resume-play-commit', 'scan-play-retries',
-  'upload-android-bundle', 'verify-android-aab', 'verify-android-signature', 'with-play-lock'
+  'upload-android-bundle', 'verify-android-aab', 'verify-android-signature', 'with-play-lock',
+  'assign-ios-testflight', 'auto-resume-ios', 'build-ios-signed', 'check-ios-delivery', 'inspect-ios-build',
+  'inspect-ios-processing', 'ios-store-floor', 'prepare-ios-version', 'record-ios-delivery', 'scan-ios-deliveries',
+  'set-ios-release-notes', 'submit-ios-review', 'upload-ios-ipa', 'verify-ios-ipa', 'verify-ios-signature',
+  'verify-ios-signing-inputs', 'with-ios-lock'
 ]
 
 for (const name of scripts) {
