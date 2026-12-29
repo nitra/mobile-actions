@@ -10,20 +10,22 @@ import {
 } from './cli.mjs'
 import { createUrl, gcsGet, objectUrl } from './gcs.mjs'
 import { isMain } from './is-main.mjs'
-import { config } from './mobile-config.mjs'
-
-const LOCK = `${config.appId}.json`
+import { buckets, lockName } from './mobile-config.mjs'
 
 function lockBucket(bucket) {
-  if (![config.buckets.playLocks, config.buckets.iosLocks].includes(bucket)) throw new Error('Invalid App lock bucket')
+  if (![buckets.playLocks, buckets.iosLocks].includes(bucket)) throw new Error('Invalid App lock bucket')
   return bucket
 }
 
-export async function acquireLock(token, owner, { bucket = config.buckets.playLocks, fetchFn = globalThis.fetch } = {}) {
+export async function acquireLock(
+  token,
+  owner,
+  { bucket = buckets.playLocks, lock = lockName('android'), fetchFn = globalThis.fetch } = {}
+) {
   let response
   let result
   try {
-    response = await fetchFn(createUrl(LOCK, lockBucket(bucket)), {
+    response = await fetchFn(createUrl(lock, lockBucket(bucket)), {
       method: 'POST',
       body: JSON.stringify(owner),
       redirect: 'manual',
@@ -37,15 +39,19 @@ export async function acquireLock(token, owner, { bucket = config.buckets.playLo
   }
   if (response.status === 412) throw new Error('App store lock already exists; inspect its owner before retry')
   if (!response.ok) throw new Error(`App store lock acquisition failed (${response.status})`)
-  if (result?.name !== LOCK || !matches(POSITIVE_PATTERN, result.generation)) {
+  if (result?.name !== lock || !matches(POSITIVE_PATTERN, result.generation)) {
     throw new Error('App store lock acquisition is uncertain; inspect the lock before retry')
   }
   return result.generation
 }
 
-export async function releaseLock(token, generation, { bucket = config.buckets.playLocks, fetchFn = globalThis.fetch } = {}) {
+export async function releaseLock(
+  token,
+  generation,
+  { bucket = buckets.playLocks, lock = lockName('android'), fetchFn = globalThis.fetch } = {}
+) {
   const query = new URLSearchParams({ ifGenerationMatch: generation })
-  const url = `${objectUrl(LOCK, lockBucket(bucket))}?${query}`
+  const url = `${objectUrl(lock, lockBucket(bucket))}?${query}`
   let response
   try {
     response = await fetchFn(url, {

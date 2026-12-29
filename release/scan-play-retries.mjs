@@ -5,6 +5,7 @@ import { API, BUCKET, gcsGet } from './gcs.mjs'
 import { requestJson } from './http.mjs'
 import { versionCode } from './inspect-play-edit.mjs'
 import { isMain } from './is-main.mjs'
+import { recordName } from './mobile-config.mjs'
 import { latestSafeAttempt } from './resume-play-commit.mjs'
 
 const NAME = /^android-commit-attempts\/([1-9]\d*)\/([1-9]\d*)(-not-committed|-committed)?\.json$/
@@ -13,16 +14,18 @@ const NAME = /^android-commit-attempts\/([1-9]\d*)\/([1-9]\d*)(-not-committed|-c
 export async function* listObjects(token, { prefix = 'android-commit-attempts/', fetchFn = globalThis.fetch } = {}) {
   if (!matches(TOKEN_PATTERN, token)) throw new Error('Missing GCS access token')
   if (!['android-commit-attempts/', 'ios-upload-attempts/'].includes(prefix)) throw new Error('Invalid App marker prefix')
+  const physical = recordName(`${prefix}placeholder`).slice(0, -'placeholder'.length)
   const seen = new Set()
   let page
   for (let count = 0; count < 10_000; count++) {
-    const query = new URLSearchParams({ prefix, fields: 'items(name),nextPageToken' })
+    const query = new URLSearchParams({ prefix: physical, fields: 'items(name),nextPageToken' })
     if (page) query.set('pageToken', page)
     const result = await requestJson(`${API}/storage/v1/b/${BUCKET}/o?${query}`, token, { fetchFn })
     if (!isObject(result) || !Array.isArray(result.items ?? [])) throw new Error('Invalid GCS marker listing')
     for (const item of result.items ?? []) {
       if (typeof item?.name !== 'string') throw new Error('Invalid GCS marker entry')
-      yield item.name
+      if (!item.name.startsWith(physical)) throw new Error('GCS marker outside requested prefix')
+      yield prefix + item.name.slice(physical.length)
     }
     page = result.nextPageToken
     if (page === undefined || page === null) return

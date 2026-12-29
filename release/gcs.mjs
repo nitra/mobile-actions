@@ -1,9 +1,9 @@
-import { config } from './mobile-config.mjs'
+import { buckets, recordName } from './mobile-config.mjs'
 import { HttpError, requestJson } from './http.mjs'
 import { DIGEST_PATTERN, matches, POSITIVE_PATTERN, RUN_ID_PATTERN, same, SHA_PATTERN, TOKEN_PATTERN } from './cli.mjs'
 
 export const API = 'https://storage.googleapis.com'
-export const BUCKET = config.buckets.reservations
+export const BUCKET = buckets.reservations
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
 export const objectUrl = (name, bucket = BUCKET) => `${API}/storage/v1/b/${bucket}/o/${encodeURIComponent(name)}`
@@ -16,7 +16,7 @@ export function createUrl(name, bucket = BUCKET) {
 /** Read one marker; a missing object is null. */
 export async function gcsGet(name, token) {
   try {
-    return await requestJson(`${objectUrl(name)}?alt=media`, token)
+    return await requestJson(`${objectUrl(recordName(name))}?alt=media`, token)
   } catch (error) {
     if (error instanceof HttpError && error.status === 404) return null
     throw error
@@ -24,7 +24,8 @@ export async function gcsGet(name, token) {
 }
 
 /** Create a marker only when it does not exist yet. */
-export async function gcsCreate(name, value, token) {
+export async function gcsCreate(logicalName, value, token) {
+  const name = recordName(logicalName)
   const result = await requestJson(createUrl(name), token, {
     method: 'POST',
     body: JSON.stringify(value),
@@ -63,10 +64,10 @@ export async function claimUpload(
     throw new Error('Invalid upload reservation inputs')
   }
   const expected = { platform, environment, sourceSha, runId }
-  if (!same(await request(`${objectUrl(`${platform}/${number}.json`)}?alt=media`, token), expected)) {
+  if (!same(await request(`${objectUrl(recordName(`${platform}/${number}.json`))}?alt=media`, token), expected)) {
     throw new Error('Mobile build reservation does not match this run')
   }
-  const marker = `${platform}-upload-attempts/${number}.json`
+  const marker = recordName(`${platform}-upload-attempts/${number}.json`)
   const result = await request(createUrl(marker), token, {
     body: JSON.stringify({ ...expected, artifactSha256: digest })
   })
