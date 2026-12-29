@@ -1,0 +1,10 @@
+{
+  "appId": "com.example.app",
+  "appDir": "app",
+  "gcpProject": "example-project",
+  "serverUrls": { "dev": "https://dev.example.com/app", "ua": "https://example.com/app" },
+  "releaseNotes": "Changes",
+  "sharedStorage": { "bucket": "example-shared-release", "app": "example" },
+  "firebase": { "androidAppId": "example-android", "iosAppId": "example-ios" },
+  "apple": { "teamId": "TEAM123456", "certificateSha256": "bbb", "certificateSha1": "AAA", "scheme": "App", "testflightGroup": "Example Internal" }
+}

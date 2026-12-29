@@ -17,7 +17,7 @@ import mobile_config
 
 API = 'https://storage.googleapis.com'
 BUCKET = mobile_config.PLAY_LOCK_BUCKET
-LOCK = f'{mobile_config.APP_ID}.json'
+LOCK = mobile_config.lock_name('android')
 
 spec = importlib.util.spec_from_file_location('commit_play_edit', Path(__file__).with_name('commit-play-edit.py'))
 commit_api = importlib.util.module_from_spec(spec)
@@ -29,10 +29,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def acquire(token, owner, *, bucket=BUCKET):
+def acquire(token, owner, *, bucket=BUCKET, lock=LOCK):
     if bucket not in (BUCKET, mobile_config.IOS_LOCK_BUCKET):
         raise ValueError('Invalid App lock bucket')
-    query = urllib.parse.urlencode({'uploadType': 'media', 'name': LOCK, 'ifGenerationMatch': '0'})
+    query = urllib.parse.urlencode({'uploadType': 'media', 'name': lock, 'ifGenerationMatch': '0'})
     request = urllib.request.Request(f'{API}/upload/storage/v1/b/{bucket}/o?{query}',
                                      data=json.dumps(owner).encode(), method='POST', headers={
                                          'Authorization': f'Bearer {token}', 'Content-Type': 'application/json',
@@ -47,16 +47,16 @@ def acquire(token, owner, *, bucket=BUCKET):
     except (OSError, ValueError) as error:
         raise ValueError('App store lock acquisition is uncertain; inspect the lock before retry') from error
     generation = result.get('generation') if isinstance(result, dict) else None
-    if not isinstance(result, dict) or result.get('name') != LOCK or not isinstance(generation, str) or not re.fullmatch(r'[1-9][0-9]*', generation):
+    if not isinstance(result, dict) or result.get('name') != lock or not isinstance(generation, str) or not re.fullmatch(r'[1-9][0-9]*', generation):
         raise ValueError('App store lock acquisition is uncertain; inspect the lock before retry')
     return generation
 
 
-def release(token, generation, *, bucket=BUCKET):
+def release(token, generation, *, bucket=BUCKET, lock=LOCK):
     if bucket not in (BUCKET, mobile_config.IOS_LOCK_BUCKET):
         raise ValueError('Invalid App lock bucket')
     query = urllib.parse.urlencode({'ifGenerationMatch': generation})
-    name = urllib.parse.quote(LOCK, safe='')
+    name = urllib.parse.quote(lock, safe='')
     request = urllib.request.Request(f'{API}/storage/v1/b/{bucket}/o/{name}?{query}', method='DELETE',
                                      headers={'Authorization': f'Bearer {token}'})
     try:

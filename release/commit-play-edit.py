@@ -40,11 +40,12 @@ def request_json(url, token, *, data=None, method='GET', allow_missing=False):
 
 
 def gcs_get(name, token):
-    path = urllib.parse.quote(name, safe='')
+    path = urllib.parse.quote(storage.mobile_config.record_name(name), safe='')
     return request_json(f'{storage.API}/storage/v1/b/{storage.BUCKET}/o/{path}?alt=media', token, allow_missing=True)
 
 
 def gcs_create(name, value, token):
+    name = storage.mobile_config.record_name(name)
     query = urllib.parse.urlencode({'uploadType': 'media', 'name': name, 'ifGenerationMatch': '0'})
     result = request_json(f'{storage.API}/upload/storage/v1/b/{storage.BUCKET}/o?{query}', token,
                           data=json.dumps(value).encode(), method='POST')

@@ -27,7 +27,8 @@ def list_objects(token, *, prefix='android-commit-attempts/'):
     page, seen = None, set()
     opener = urllib.request.build_opener(resume.api.NoRedirect())
     for _ in range(10000):
-        query = {'prefix': prefix, 'fields': 'items(name),nextPageToken'}
+        physical_prefix = storage.mobile_config.record_name(prefix + 'placeholder')[:-len('placeholder')]
+        query = {'prefix': physical_prefix, 'fields': 'items(name),nextPageToken'}
         if page:
             query['pageToken'] = page
         request = urllib.request.Request(base + '?' + urllib.parse.urlencode(query),
@@ -39,7 +40,10 @@ def list_objects(token, *, prefix='android-commit-attempts/'):
         for item in result.get('items', []):
             if not isinstance(item, dict) or not isinstance(item.get('name'), str):
                 raise ValueError('Invalid GCS marker entry')
-            yield item['name']
+            name = item['name']
+            if not name.startswith(physical_prefix):
+                raise ValueError('GCS marker outside requested prefix')
+            yield prefix + name[len(physical_prefix):]
         page = result.get('nextPageToken')
         if page is None:
             return

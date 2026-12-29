@@ -42,3 +42,15 @@ export MOBILE_CONFIG="$PWD/tests/mobile.example.json"
 python3 -m unittest discover -s release -p '*_test.py'
 bun test ./release/*.test.mjs ./tests/*.test.mjs
 ```
+
+### Спільний bucket для release coordination
+
+Замість `buckets` застосунок може задати `"sharedStorage": { "bucket": "назва-bucket", "app": "ідентифікатор-застосунку" }` у `.forgejo/mobile.json`. Ідентифікатор `app` містить лише малі латинські літери, цифри та дефіси. Скрипти зберігають записи в `apps/<app>/<android|ios>/records/`, а locks — у `apps/<app>/<android|ios>/locks/`. IAM має надавати відповідній release identity доступ лише до її шляхів і дозволяти append-only записи в `records`.
+
+Стара конфігурація `buckets` продовжує використовувати старі шляхи. Перехід на `sharedStorage` змінює розташування всіх reservations і recovery records: перед перемиканням потрібно узгодити міграцію, зупинити старі release jobs та перевірити незавершені операції. Наявний bucket сам по собі не переносить попередній стан.
+
+Перевірка спільного layout:
+
+```sh
+MOBILE_CONFIG="$PWD/tests/mobile.shared.json" bun tests/shared-reservation-check.mjs
+```

@@ -56,12 +56,12 @@ def claim_upload(number, environment, source_sha, run_id, artifact_sha, token, *
             or not re.fullmatch(r'[A-Za-z0-9._:-]{1,128}', run_id)
             or not re.fullmatch(r'[0-9a-f]{64}', artifact_sha) or not token or re.search(r'\s', token)):
         raise ValueError('Invalid upload reservation inputs')
-    name = f'{platform}/{number}.json'
+    name = mobile_config.record_name(f'{platform}/{number}.json')
     expected = {'platform': platform, 'environment': environment, 'sourceSha': source_sha, 'runId': run_id}
     url = f'{API}/storage/v1/b/{BUCKET}/o/{urllib.parse.quote(name, safe="")}?alt=media'
     if request(url, token) != expected:
         raise ValueError('Mobile build reservation does not match this run')
-    marker = f'{platform}-upload-attempts/{number}.json'
+    marker = mobile_config.record_name(f'{platform}-upload-attempts/{number}.json')
     query = urllib.parse.urlencode({'uploadType': 'media', 'name': marker, 'ifGenerationMatch': '0'})
     result = request(f'{API}/upload/storage/v1/b/{BUCKET}/o?{query}', token,
                      data=json.dumps({**expected, 'artifactSha256': artifact_sha}).encode())
@@ -78,7 +78,7 @@ def record_upload(number, environment, source_sha, run_id, artifact_sha, token, 
             or not isinstance(artifact_sha, str) or not re.fullmatch(r'[0-9a-f]{64}', artifact_sha)
             or not isinstance(token, str) or not token or re.search(r'\s', token)):
         raise ValueError('Invalid upload completion marker inputs')
-    name = f'ios-upload-complete/{number}.json'
+    name = mobile_config.record_name(f'ios-upload-complete/{number}.json')
     value = {'platform': 'ios', 'environment': environment, 'sourceSha': source_sha,
              'runId': run_id, 'artifactSha256': artifact_sha}
     query = urllib.parse.urlencode({'uploadType': 'media', 'name': name, 'ifGenerationMatch': '0'})
