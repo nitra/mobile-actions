@@ -1,0 +1,28 @@
+name: setup-bun-deps
+description: Node, Bun та залежності з lockfile
+inputs:
+  node-version:
+    description: Версія Node
+    default: '24'
+  bun-version:
+    description: Версія Bun
+    default: '1.4.3'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+    - uses: https://github.com/oven-sh/setup-bun@v2
+      with:
+        bun-version: ${{ inputs.bun-version }}
+    - name: Install dependencies
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [ -n "${CAPAWESOME_NPM_TOKEN:-}" ]; then
+          # відновити відстежуваний файл, щоб токен не лишився на постійному ранері
+          trap 'git checkout -- bunfig.toml' EXIT
+          bun "$GITHUB_ACTION_PATH/prepare-bunfig.cjs"
+        fi
+        bun install --frozen-lockfile

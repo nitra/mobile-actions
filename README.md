@@ -17,6 +17,17 @@
 Посилайтеся лише на повний SHA коміту: ці скрипти отримують ключі підпису та
 токени магазинів.
 
+## Спільні CI-кроки (Forgejo)
+
+| Action | Призначення |
+| --- | --- |
+| `setup-bun-deps` | Node, Bun, `bun install --frozen-lockfile`; з `CAPAWESOME_NPM_TOKEN` — приватний registry |
+| `setup-manifest-registry` | вхід в Artifact Registry через WIF, змінна `VERSION` |
+| `publish-manifests` | `kubectl kustomize` overlay → `flux push artifact` |
+
+Значення проєкту (сервісний акаунт, registry) передаються входами з репозиторію
+застосунку.
+
 ## Вимоги
 
 - Python 3.14, Bun або Node, JDK 21; для iOS — macOS з Xcode.
@@ -29,5 +40,5 @@
 ```sh
 export MOBILE_CONFIG="$PWD/tests/mobile.example.json"
 python3 -m unittest discover -s release -p '*_test.py'
-bun test ./release/*.test.mjs
+bun test ./release/*.test.mjs ./tests/*.test.mjs
 ```

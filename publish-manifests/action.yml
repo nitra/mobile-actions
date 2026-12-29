@@ -1,0 +1,39 @@
+# Публікує rendered Kustomize overlay як Flux OCI artifact <registry>/<artifact>:<version>.
+# CI не виконує kubectl проти кластера. Авторизація — docker credentials runner-а
+# (див. setup-manifest-registry).
+name: publish-manifests
+description: kustomize build overlay → flux push artifact
+inputs:
+  overlay:
+    description: Каталог Kustomize overlay
+    required: true
+  artifact:
+    description: Ім'я OCI repository
+    required: true
+  version:
+    description: Semver-версія artifact
+    required: true
+  registry:
+    description: URL Artifact Registry repository без шляху OCI package
+    required: true
+  restart-deployment:
+    description: Deployment, який треба перезапускати при зміні manifests (опційно)
+    required: false
+    default: ''
+  restart-annotation:
+    description: Ключ анотації pod template з хешем manifests
+    required: false
+    default: manifests-sha
+runs:
+  using: composite
+  steps:
+    - name: render and push
+      shell: bash
+      env:
+        OVERLAY: ${{ inputs.overlay }}
+        ARTIFACT: ${{ inputs.artifact }}
+        VERSION: ${{ inputs.version }}
+        REGISTRY: ${{ inputs.registry }}
+        RESTART: ${{ inputs.restart-deployment }}
+        RESTART_ANNOTATION: ${{ inputs.restart-annotation }}
+      run: bash "$GITHUB_ACTION_PATH/publish.sh"

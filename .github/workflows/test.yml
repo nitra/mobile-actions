@@ -27,4 +27,4 @@ jobs:
           java-version: '21'
       - uses: oven-sh/setup-bun@v2
       - run: python3 -m unittest discover -s release -p '*_test.py'
-      - run: bun test ./release/*.test.mjs
+      - run: bun test ./release/*.test.mjs ./tests/*.test.mjs
