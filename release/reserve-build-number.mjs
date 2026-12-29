@@ -1,13 +1,9 @@
 import { env, exit } from 'node:process'
-import { config } from './mobile-config.mjs'
+import { buckets, shared } from './mobile-config.mjs'
 import { isMain } from './is-main.mjs'
 
 const MAX_BUILD = 2_100_000_000
-const shared = config.sharedStorage
-if ('sharedStorage' in config && (!shared || typeof shared !== 'object' || Array.isArray(shared) || Object.keys(shared).sort().join(',') !== 'app,bucket' ||
-    typeof shared.app !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(shared.app) ||
-    typeof shared.bucket !== 'string' || !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(shared.bucket))) throw new Error('Invalid shared storage configuration')
-const BUCKET = shared ? shared.bucket : config.buckets.reservations
+const BUCKET = buckets.reservations
 const reservationPrefix = platform => shared ? `apps/${shared.app}/${platform}/records/reservations/` : `${platform}/`
 const API = 'https://storage.googleapis.com'
 const SHA_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
