@@ -6,7 +6,7 @@ import { HttpError, requestJson } from './http.mjs'
 import { resourceId } from './inspect-ios-build.mjs'
 import { isMain } from './is-main.mjs'
 import { API, findAppId, getJson, numberFromBuild, pages } from './ios-store-floor.mjs'
-import { config } from './mobile-config.mjs'
+import { config, versionName } from './mobile-config.mjs'
 
 const NOTES = config.releaseNotes
 
@@ -84,7 +84,7 @@ export async function preflight(number, token, fetch = getJson) {
   if (!matches(TOKEN_PATTERN, token)) throw new Error('Missing App Store Connect token')
   const appId = await findAppId(token, fetch)
   const versions = await pages(`/v1/apps/${appId}/appStoreVersions?filter%5Bplatform%5D=IOS&fields%5BappStoreVersions%5D=platform,versionString,appVersionState,releaseType&limit=200`, token, fetch)
-  const found = versions.filter(item => item?.attributes?.versionString === `1.0.${number}`)
+  const found = versions.filter(item => item?.attributes?.versionString === versionName(number))
   if (found.length !== 1) throw new Error('Expected one prepared App Store version')
   const { platform, releaseType, appVersionState } = found[0].attributes
   if (

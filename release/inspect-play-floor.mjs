@@ -5,8 +5,9 @@ import { validateEdit } from './commit-play-edit.mjs'
 import { inspectEdit, MAX_VERSION, TRACKS } from './inspect-play-edit.mjs'
 import { isMain } from './is-main.mjs'
 import { createEdit } from './release-play-bundle.mjs'
+import { config } from './mobile-config.mjs'
 
-const BOOTSTRAP_FLOOR = 109
+const BOOTSTRAP_FLOOR = config.play?.bootstrapFloor ?? 109
 
 /** Confirm the target track and return a floor from the observed edit and Console inventory. */
 export async function inspect(token, generation, environment, { create = createEdit, read = inspectEdit, validate = validateEdit } = {}) {

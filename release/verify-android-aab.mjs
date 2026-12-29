@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { matches, POSITIVE_PATTERN, runCli, withoutSecrets } from './cli.mjs'
 import { isMain } from './is-main.mjs'
-import { config } from './mobile-config.mjs'
+import { config, versionName } from './mobile-config.mjs'
 import { readZipEntry } from './zip.mjs'
 
 const ANDROID = 'http://schemas.android.com/apk/res/android'
@@ -64,9 +64,9 @@ export function verifyAab(path, environment, buildNumber, tool, { java = 'java',
   const expected = [
     ['package', manifest.package, config.appId],
     ['versionCode', manifest['android:versionCode'], buildNumber],
-    ['versionName', manifest['android:versionName'], `1.0.${buildNumber}`],
+    ['versionName', manifest['android:versionName'], versionName(buildNumber)],
     ['Firebase google_app_id', firebaseApp, config.firebase.androidAppId],
-    ['Firebase project_id', firebaseProject, config.gcpProject],
+    ['Firebase project_id', firebaseProject, config.firebase.projectId ?? config.gcpProject],
     ['Capacitor appId', capacitor.appId, config.appId],
     ['Capacitor server.url', capacitor.server?.url, urls[environment]]
   ]

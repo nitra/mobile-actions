@@ -54,6 +54,9 @@ export async function pages(path, token, fetch = getJson) {
 export function numberFromBuild(value) {
   // All future values in the 10<positive integer> scheme are at least 101.
   if (matches(/^[1-9]\d*$/, value) && Number(value) <= 100) return 0
+  // Numbers an application released before this pipeline, in its own older format.
+  const legacy = config.apple?.legacyBuild
+  if (legacy && matches(new RegExp(legacy.pattern), value) && Number(value) <= legacy.max) return 0
   if (!matches(/^10[1-9]\d*$/, value)) throw new Error('Unexpected iOS build number format; inspect the store history')
   const number = Number(value.slice(2))
   if (number > MAX_BUILD) throw new Error('iOS build number exceeds the supported range')
@@ -82,7 +85,7 @@ export async function nextFloor(token, fetch = getJson) {
   ]
   const highest = numbers.reduce((max, number) => Math.max(max, number), -1)
   if (highest < 0 || highest >= MAX_BUILD) throw new Error('No verified next iOS build number is available')
-  return highest + 1
+  return Math.max(config.apple?.bootstrapFloor ?? 0, highest + 1)
 }
 
 if (isMain(import.meta.url)) {

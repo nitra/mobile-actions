@@ -4,7 +4,7 @@ import { cliArgs, DIGEST_PATTERN, EDIT_ID_PATTERN, matches, runCli, same, sorted
 import { HttpError, requestJson } from './http.mjs'
 import { getJson, ROOT, TRACKS, versionCode } from './inspect-play-edit.mjs'
 import { isMain } from './is-main.mjs'
-import { config } from './mobile-config.mjs'
+import { config, versionName } from './mobile-config.mjs'
 
 class RejectedUpdate extends Error {}
 
@@ -89,7 +89,7 @@ export async function assign(editId, environment, number, bundleSha256, token, {
   // Старі APK, які підтримують пристрої нижче мінімуму нового bundle, треба залишати в релізі.
   const legacy = config.play?.legacyCodes?.[environment] ?? []
   const desired = new Set([...legacy.filter(value => retained.has(value)), code])
-  const desiredName = `1.0.${number}`
+  const desiredName = versionName(number)
   const outcome = {
     edit_id: editId,
     track,

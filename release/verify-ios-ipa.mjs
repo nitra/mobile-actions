@@ -3,7 +3,7 @@
 import { parseArgs } from 'node:util'
 import { matches, POSITIVE_PATTERN, runCli } from './cli.mjs'
 import { isMain } from './is-main.mjs'
-import { config } from './mobile-config.mjs'
+import { config, versionName } from './mobile-config.mjs'
 import { parsePlist } from './plist.mjs'
 import { withZip } from './zip.mjs'
 
@@ -33,10 +33,10 @@ export function verifyIpa(path, environment, buildNumber) {
 
   const expected = [
     ['CFBundleIdentifier', info.CFBundleIdentifier, config.appId],
-    ['CFBundleShortVersionString', info.CFBundleShortVersionString, `1.0.${buildNumber}`],
+    ['CFBundleShortVersionString', info.CFBundleShortVersionString, versionName(buildNumber)],
     ['CFBundleVersion', info.CFBundleVersion, `10${buildNumber}`],
-    ['Firebase BUNDLE_ID', firebase.BUNDLE_ID, config.appId],
-    ['Firebase PROJECT_ID', firebase.PROJECT_ID, config.gcpProject],
+    ['Firebase BUNDLE_ID', firebase.BUNDLE_ID, config.firebase.iosBundleId ?? config.appId],
+    ['Firebase PROJECT_ID', firebase.PROJECT_ID, config.firebase.projectId ?? config.gcpProject],
     ['Firebase GOOGLE_APP_ID', firebase.GOOGLE_APP_ID, config.firebase.iosAppId],
     ['Capacitor appId', capacitor.appId, config.appId],
     ['Capacitor server.url', capacitor.server?.url, urls[environment]]

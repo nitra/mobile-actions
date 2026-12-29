@@ -17,6 +17,24 @@
 Посилайтеся лише на повний SHA коміту: ці скрипти отримують ключі підпису та
 токени магазинів.
 
+### Окремий застосунок на середовище
+
+`environments.dev` / `environments.ua` накладаються на спільні поля за `MOBILE_ENV`
+(без `MOBILE_ENV` скрипти падають, щоб не звернутися до чужого застосунку).
+Приклад: [tests/mobile.two-apps.json](tests/mobile.two-apps.json).
+
+| Поле | Типово |
+| --- | --- |
+| `versionPrefix` | `1.0` |
+| `play.bootstrapFloor`, `apple.bootstrapFloor` | 109, без порогу |
+| `apple.legacyBuild` (`pattern`, `max`) | лише номери ≤100 |
+| `apple.workspace`, `apple.buildSettings` (`{number}`) | `ios/App/App.xcodeproj`, без додаткових |
+| `apple.signingIdentity` | `iPhone Distribution` |
+| `apple.certificateSha256` | інакше зі змінної `IOS_CERTIFICATE_SHA256` |
+| `apple.certificateSha1` | будь-який сертифікат тимчасового keychain |
+| `android.gradleTask`, `android.initScript` | `bundleRelease`, без init script |
+| `firebase.iosBundleId`, `firebase.projectId` | `appId`, `gcpProject` |
+
 ## Спільні CI-кроки (Forgejo)
 
 | Action | Призначення |
