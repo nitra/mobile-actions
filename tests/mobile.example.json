@@ -1,0 +1,27 @@
+{
+  "appId": "com.example.app",
+  "appDir": "app",
+  "gcpProject": "example-project",
+  "serverUrls": { "dev": "https://dev.example.com/app", "ua": "https://example.com/app" },
+  "releaseNotes": "Виправлення та покращення роботи",
+  "buckets": {
+    "reservations": "example-build-reservations",
+    "playLocks": "example-play-locks",
+    "iosLocks": "example-ios-locks"
+  },
+  "firebase": {
+    "androidAppId": "1:000000000000:android:0000000000000000000000",
+    "iosAppId": "1:000000000000:ios:0000000000000000000000"
+  },
+  "apple": {
+    "teamId": "TEAM123456",
+    "certificateSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "certificateSha1": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "scheme": "ua",
+    "testflightGroup": "Example Internal"
+  },
+  "play": {
+    "legacyCodes": { "dev": [17] },
+    "replaceableDrafts": { "ua": [{ "codes": [108], "name": "1.0.106" }] }
+  }
+}

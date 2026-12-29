@@ -1,0 +1,21 @@
+name: setup
+description: Робить доступними скрипти релізу (MOBILE_RELEASE) і конфіг проєкту (MOBILE_CONFIG) для наступних кроків
+inputs:
+  config:
+    description: Шлях до конфігу проєкту відносно кореня репозиторію
+    default: .forgejo/mobile.json
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CONFIG: ${{ inputs.config }}
+      run: |
+        set -euo pipefail
+        release=$(cd "$GITHUB_ACTION_PATH/../release" && pwd)
+        test -f "$GITHUB_WORKSPACE/$CONFIG" || { echo "немає конфігу $CONFIG" >&2; exit 1; }
+        {
+          echo "MOBILE_RELEASE=$release"
+          echo "MOBILE_CONFIG=$GITHUB_WORKSPACE/$CONFIG"
+          echo 'PYTHONDONTWRITEBYTECODE=1'
+        } >> "$GITHUB_ENV"
