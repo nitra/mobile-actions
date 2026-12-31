@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
 import { API } from './ios-store-floor.mjs'
 import { config } from './mobile-config.mjs'
-import { claimReview, submit } from './submit-ios-review.mjs'
+import { claimReview, releaseNotesMatch, submit } from './submit-ios-review.mjs'
+import { updateNotes } from './set-ios-release-notes.mjs'
 
 const sha = 'a'.repeat(40)
 const digest = 'b'.repeat(64)
@@ -124,6 +125,22 @@ test('rejects unapproved notes or a wrong release type before any change', async
   manual.version.attributes.releaseType = 'MANUAL'
   await expect(manual.submit()).rejects.toThrow('release settings')
   expect([...notes.calls, ...manual.calls]).toEqual([])
+})
+
+test('preserves the approved notes for the explicitly configured migrated draft', async () => {
+  config.apple.draftMigration = { id: 'version-1', releaseNotes: { uk: 'old approved text' } }
+  try {
+    const state = apple()
+    state.notes = 'old approved text'
+    expect(await updateNotes('109', 'apple-token', { fetch: state.fetch, send: state.send })).toMatchObject({ release_notes_verified: true })
+    expect(state.calls).toEqual([])
+    expect((await state.submit()).already_submitted).toBe(false)
+    const changed = apple()
+    changed.notes = 'changed'
+    await expect(updateNotes('109', 'apple-token', { fetch: changed.fetch, send: changed.send })).rejects.toThrow('notes changed')
+    expect(changed.calls).toEqual([])
+    expect(releaseNotesMatch('version-1', new Map([['loc', { locale: 'en', whatsNew: 'old approved text' }]]))).toBe(false)
+  } finally { delete config.apple.draftMigration }
 })
 
 test('the review claim needs the matching upload and is atomic', async () => {

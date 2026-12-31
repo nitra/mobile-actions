@@ -10,6 +10,18 @@ import { config, versionName } from './mobile-config.mjs'
 
 const NOTES = config.releaseNotes
 
+/** Preserve explicitly approved localization text on a one-time migrated draft. */
+export function releaseNotesMatch(versionId, localizations) {
+  const migration = config.apple?.draftMigration
+  if (migration?.id !== versionId) return [...localizations.values()].every(item => item.whatsNew === NOTES)
+  const expected = migration.releaseNotes
+  if (!expected || typeof expected !== 'object' || Array.isArray(expected)) return false
+  const values = [...localizations.values()]
+  return values.length === Object.keys(expected).length && values.every(item =>
+    Object.hasOwn(expected, item.locale) && typeof expected[item.locale] === 'string' && item.whatsNew === expected[item.locale]
+  )
+}
+
 /** Use only a caller-constructed Apple API path without redirects. */
 export async function mutate(path, token, body, method) {
   try {
@@ -57,8 +69,7 @@ export async function versionLocalizations(versionId, token, fetch = getJson) {
 }
 
 async function requireReleaseNotes(versionId, token, fetch) {
-  const values = [...(await versionLocalizations(versionId, token, fetch)).values()]
-  if (values.some(item => item.whatsNew !== NOTES)) {
+  if (!releaseNotesMatch(versionId, await versionLocalizations(versionId, token, fetch))) {
     throw new Error('App release notes are missing or differ from the approved text')
   }
 }

@@ -5,8 +5,8 @@ import { gcsCreate, gcsGet } from './gcs.mjs'
 import { resourceId } from './inspect-ios-build.mjs'
 import { isMain } from './is-main.mjs'
 import { findAppId, getJson, numberFromBuild, pages } from './ios-store-floor.mjs'
-import { mutate, preflight, requireIosLock, submissions } from './submit-ios-review.mjs'
-import { versionName, versionPrefix } from './mobile-config.mjs'
+import { mutate, preflight, releaseNotesMatch, requireIosLock, submissions, versionLocalizations } from './submit-ios-review.mjs'
+import { config, versionName, versionPrefix } from './mobile-config.mjs'
 
 export async function claimVersion(
   { number, sourceSha, runId, digest, appId, buildId, token },
@@ -79,7 +79,40 @@ export async function prepare(
     if (notOlder(value, Number(number))) throw new Error('Target App Store version is not newer than every distributed version')
   }
   if ((await submissions(appId, token, fetch)).length > 0) throw new Error('An active Apple review submission requires reconciliation')
+  const migration = config.apple?.draftMigration
+  let draft
+  if (migration !== undefined) {
+    if (!matches(/^[A-Za-z0-9-]+$/, migration?.id) || !matches(/^\d+(?:\.\d+){1,2}$/, migration?.fromVersion)) {
+      throw new Error('Invalid configured App Store draft migration')
+    }
+    draft = current.find(item => item.id === migration.id)
+    if (!draft) throw new Error('Configured App Store draft not found')
+    if (draft.attributes.appVersionState === 'PREPARE_FOR_SUBMISSION') {
+      if (draft.attributes.versionString !== migration.fromVersion || draft.attributes.releaseType !== 'AFTER_APPROVAL') {
+        throw new Error('Configured App Store draft changed; reconcile before migration')
+      }
+      const build = await fetch(`https://api.appstoreconnect.apple.com/v1/appStoreVersions/${migration.id}/build`, token)
+      if (build?.data !== null) throw new Error('Configured App Store draft already has a build')
+      if (!releaseNotesMatch(migration.id, await versionLocalizations(migration.id, token, fetch))) {
+        throw new Error('Configured App Store draft release notes changed')
+      }
+    } else {
+      draft = null
+    }
+  }
   await claim({ number, sourceSha, runId, digest, appId, buildId, token: gcsToken })
+  if (draft) {
+    const body = { data: {
+      type: 'appStoreVersions', id: migration.id,
+      attributes: { versionString: versionName(number) },
+      relationships: { build: { data: { type: 'builds', id: buildId } } }
+    } }
+    const updated = resourceId((await send(`/v1/appStoreVersions/${migration.id}`, token, body, 'PATCH'))?.data)
+    if (updated !== migration.id || !same(await preflight(number, token, fetch), { appId, versionId: migration.id, buildId })) {
+      throw new Error('Migrated App Store draft could not be verified')
+    }
+    return summary(migration.id, true)
+  }
   const body = {
     data: {
       type: 'appStoreVersions',
