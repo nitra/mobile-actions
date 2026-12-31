@@ -28,6 +28,7 @@
 | `versionPrefix` | `1.0` |
 | `play.bootstrapFloor`, `apple.bootstrapFloor` | 109, без порогу |
 | `apple.legacyBuild` (`pattern`, `max`) | лише номери ≤100 |
+| `apple.draftMigration` (`id`, `fromVersion`, `releaseNotes`) | без міграції наявної чернетки |
 | `apple.workspace`, `apple.buildSettings` (`{number}`) | `ios/App/App.xcodeproj`, без додаткових |
 | `apple.signingIdentity` | `iPhone Distribution` |
 | `apple.certificateSha256` | інакше зі змінної `IOS_CERTIFICATE_SHA256` |
@@ -79,3 +80,9 @@ MOBILE_CONFIG="$PWD/tests/mobile.shared.json" bun tests/shared-reservation-check
 
 
 `apple.configuration` дозволяє вибрати Xcode configuration окремо від scheme. `androidRuntimeResources` за потреби явно перелічує runtime drawable ресурси, які потрібно перевірити в AAB; типовий список не змінено.
+
+Для одноразового використання наявної iOS-чернетки `apple.draftMigration` задає її точний `id`,
+поточну версію `fromVersion` і погоджені `releaseNotes` як мапу локалей до тексту. Скрипт перевіряє,
+що чернетка ще редагується, не має build і її нотатки не змінилися, після чого прив'язує перевірений
+build та змінює номер версії. Інші дані чернетки залишаються в App Store Connect. Якщо результат
+запиту невизначений, запис спроби блокує повтор до ручного звірення. Наступні версії створюються як звичайно.

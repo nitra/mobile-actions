@@ -5,7 +5,7 @@ import { resourceId } from './inspect-ios-build.mjs'
 import { isMain } from './is-main.mjs'
 import { API, getJson } from './ios-store-floor.mjs'
 import { config } from './mobile-config.mjs'
-import { mutate, preflight, requireIosLock, submissions, versionLocalizations } from './submit-ios-review.mjs'
+import { mutate, preflight, releaseNotesMatch, requireIosLock, submissions, versionLocalizations } from './submit-ios-review.mjs'
 
 const NOTES = config.releaseNotes
 
@@ -20,7 +20,8 @@ export async function updateNotes(number, token, { fetch = getJson, send = mutat
     release_notes_verified: true,
     all_metadata_verified: false
   })
-  if ([...before.values()].every(value => value.whatsNew === NOTES)) return summary(before)
+  if (releaseNotesMatch(versionId, before)) return summary(before)
+  if (config.apple?.draftMigration?.id === versionId) throw new Error('Configured draft release notes changed; reconcile before submission')
   const data = (await fetch(`${API}/v1/appStoreVersions/${versionId}?fields%5BappStoreVersions%5D=appVersionState`, token))?.data
   if (resourceId(data) !== versionId || !['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW'].includes(data.attributes?.appVersionState)) {
     throw new Error('App Store version is not editable')

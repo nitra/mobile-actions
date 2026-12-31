@@ -11,7 +11,8 @@ const distributed = (id, versionString) => ({ id, attributes: { platform: 'IOS',
 function apple() {
   const state = {
     items: [distributed('old', '1.0.2')], events: [], active: [],
-    build: { id: 'build-1', attributes: { version: '10109', processingState: 'VALID', expired: false } }
+    build: { id: 'build-1', attributes: { version: '10109', processingState: 'VALID', expired: false } },
+    draftBuild: null
   }
   const fetch = async url => {
     const path = url.slice(API.length)
@@ -19,10 +20,20 @@ function apple() {
     if (path.startsWith('/v1/apps/app-1/builds?')) return listing([state.build])
     if (path.startsWith('/v1/apps/app-1/appStoreVersions?')) return listing(state.items)
     if (path.startsWith('/v1/apps/app-1/reviewSubmissions?')) return listing(state.active)
+    if (path === '/v1/appStoreVersions/draft-1/build') return { data: state.draftBuild }
+    if (path.startsWith('/v1/appStoreVersions/draft-1/build?')) return { data: state.draftBuild }
+    if (path.startsWith('/v1/appStoreVersions/draft-1/appStoreVersionLocalizations?')) return listing([{ id: 'loc', attributes: { locale: 'uk', whatsNew: 'approved' } }])
     if (path.startsWith('/v1/appStoreVersions/version-1/build?')) return { data: state.build }
     throw new Error(path)
   }
   const send = async (path, _token, body, method) => {
+    if (path === '/v1/appStoreVersions/draft-1' && method === 'PATCH') {
+      state.events.push('migrate')
+      expect(body.data.relationships.build.data.id).toBe('build-1')
+      Object.assign(state.items.find(item => item.id === 'draft-1').attributes, body.data.attributes)
+      state.draftBuild = state.build
+      return { data: { id: 'draft-1' } }
+    }
     expect([path, method]).toEqual(['/v1/appStoreVersions', 'POST'])
     state.events.push('create')
     expect(body.data.attributes.releaseType).toBe('AFTER_APPROVAL')
@@ -46,6 +57,31 @@ test('creates and rechecks the version, then reuses it', async () => {
   expect(state.events).toEqual(['claim', 'create'])
   expect((await state.prepare()).already_existed).toBe(true)
   expect(state.events).toEqual(['claim', 'create'])
+})
+
+test('migrates only the explicitly configured unbuilt draft and preserves its other attributes', async () => {
+  config.apple.draftMigration = { id: 'draft-1', fromVersion: '1.0.3', releaseNotes: { uk: 'approved' } }
+  try {
+    const state = apple()
+    state.items.push({ id: 'draft-1', attributes: { platform: 'IOS', versionString: '1.0.3', appVersionState: 'PREPARE_FOR_SUBMISSION', releaseType: 'AFTER_APPROVAL', copyright: 'kept' } })
+    expect(await state.prepare()).toMatchObject({ version_id: 'draft-1', already_existed: true })
+    expect(state.events).toEqual(['claim', 'migrate'])
+    expect(state.items.at(-1).attributes.copyright).toBe('kept')
+    expect((await state.prepare()).already_existed).toBe(true)
+  } finally { delete config.apple.draftMigration }
+})
+
+test('does not alter a changed or already built draft', async () => {
+  config.apple.draftMigration = { id: 'draft-1', fromVersion: '1.0.3', releaseNotes: { uk: 'approved' } }
+  try {
+    for (const [version, build] of [['1.0.4', null], ['1.0.3', { id: 'other' }]]) {
+      const state = apple()
+      state.items.push({ id: 'draft-1', attributes: { platform: 'IOS', versionString: version, appVersionState: 'PREPARE_FOR_SUBMISSION', releaseType: 'AFTER_APPROVAL' } })
+      state.draftBuild = build
+      await expect(state.prepare()).rejects.toThrow()
+      expect(state.events).toEqual([])
+    }
+  } finally { delete config.apple.draftMigration }
 })
 
 test('rejects a pending review or an unprocessed build', async () => {
