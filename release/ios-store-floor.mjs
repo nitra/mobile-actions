@@ -65,8 +65,8 @@ export function numberFromBuild(value) {
 
 /** The one App Store Connect app with the configured bundle ID. */
 export async function findAppId(token, fetch = getJson) {
-  const apps = await pages(APPS_PATH, token, fetch)
-  if (apps.length !== 1 || apps[0]?.attributes?.bundleId !== BUNDLE_ID) {
+  const apps = (await pages(APPS_PATH, token, fetch)).filter(app => app?.attributes?.bundleId === BUNDLE_ID)
+  if (apps.length !== 1) {
     throw new Error('Expected exactly one App app in App Store Connect')
   }
   if (!matches(/^[A-Za-z0-9-]+$/, apps[0].id)) throw new Error('Invalid App Store Connect app ID')

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { API, BUNDLE_ID, nextFloor, pages } from './ios-store-floor.mjs'
+import { API, BUNDLE_ID, findAppId, nextFloor, pages } from './ios-store-floor.mjs'
 
 const fetcher = ({ builds = [], uploads = [] } = {}) => async url => {
   const { pathname } = new URL(url)
@@ -41,4 +41,11 @@ test('rejects a wrong app identity or a bad response', async () => {
     await expect(nextFloor('t', async () => ({ data, links: {} }))).rejects.toThrow()
   }
   await expect(nextFloor('t', async () => ({ data: [] }))).rejects.toThrow()
+})
+
+test('selects the exact bundle ID when Apple returns a similarly named app', async () => {
+  const app = { id: '123', attributes: { bundleId: BUNDLE_ID } }
+  const similar = { id: '456', attributes: { bundleId: `${BUNDLE_ID}.dev` } }
+  expect(await findAppId('t', async () => ({ data: [similar, app], links: {} }))).toBe('123')
+  await expect(findAppId('t', async () => ({ data: [app, app], links: {} }))).rejects.toThrow()
 })
